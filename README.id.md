@@ -11,8 +11,8 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 | --- | --- |
 | **Laptop** | Dell Latitude 7420 |
 | **Prosesor** | Intel Core i5-1145G7 (Generasi ke-11, Tiger Lake) |
-| **Grafis** | Intel Iris Xe Graphics (1536 MB) |
-| **RAM** | 16 GB LPDDR4X (3733 MHz) |
+| **Grafis** | Intel Iris Xe Graphics |
+| **RAM** | 16 GB LPDDR4X |
 | **Penyimpanan** | SSD NVMe 256 GB (Intel) |
 | **Sistem Operasi** | macOS Sequoia 15.8.3 |
 | **Bootloader** | OpenCore 1.0.8 |

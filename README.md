@@ -11,8 +11,8 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 | --- | --- |
 | **Laptop** | Dell Latitude 7420 |
 | **Processor** | Intel Core i5-1145G7 (11th Gen, Tiger Lake) |
-| **Graphics** | Intel Iris Xe Graphics (1536 MB) |
-| **Memory** | 16 GB LPDDR4X (3733 MHz) |
+| **Graphics** | Intel Iris Xe Graphics |
+| **Memory** | 16 GB LPDDR4X |
 | **Storage** | 256 GB Intel NVMe SSD |
 | **Operating System** | macOS Sequoia 15.8.3 |
 | **Bootloader** | OpenCore 1.0.8 |
