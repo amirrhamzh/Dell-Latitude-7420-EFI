@@ -114,3 +114,17 @@ EFI
 | `VoodooPS2Controller.kext` | 2.3.8 |
 | `WhateverXe.kext` | 0.8.7 |
 | `XHCI-unsupported.kext` | 0.9.2 |
+
+### Credits
+Thanks to all developers and the Hackintosh community who made this possible:
+- [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, and other essential kexts
+- [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
+- [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
+- [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
+- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & all other kext authors
+
+### Disclaimer (DWYOR)
+**Do With Your Own Risk.** This EFI is shared as-is for reference. Always back up your important data before making any changes to your system.
+
+### License
+Licensed under the [MIT License](LICENSE).
