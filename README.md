@@ -28,7 +28,16 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 - **Sleep / Wake:** Does not work properly (the laptop may freeze, show a black screen, or restart when waking up). See the workaround below.
 - **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
 - **SD Card Reader:** Not tested yet.
-- **11th Gen Intel Graphics (Iris Xe):** Support on macOS is still experimental, so heavy graphics apps or protected HD video playback (such as streaming in Safari) may not work flawlessly.
+- **Graphics ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
+  - Unplugging and reconnecting an external monitor via DisplayPort or USB-C can cause a black screen or system freeze.
+  - Some image-conversion actions may cause apps to crash.
+  - Heavy graphics workloads or playing multiple videos at once (including App Store video previews) can occasionally freeze the display.
+- **Wi-Fi & Wireless Apple Features ([ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)):**
+  - **Sidecar & Universal Control over Wi-Fi** are not supported (Sidecar over USB still works).
+  - **Internet Sharing over Wi-Fi** is not supported (sharing over USB or Bluetooth still works).
+  - **Instant Hotspot & iPhone Mirroring** are not supported.
+  - **AirDrop** (untested here) may occasionally need a retry on the first attempt or transfer slower depending on local Wi-Fi channels.
+  - Tied closely to the specific macOS version — do **not** apply OCLP Wi-Fi patches on top of it.
 
 ### Sleep / Wake Workaround
 To avoid crashes or black screens, disable system sleep and let only the display turn off when idle. Open **Terminal** and run:

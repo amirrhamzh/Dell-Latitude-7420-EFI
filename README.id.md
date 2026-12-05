@@ -28,7 +28,16 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 - **Sleep / Wake (Mode Tidur):** Belum berjalan dengan baik (laptop bisa freeze, layar hitam, atau restart saat dibangunkan). Lihat cara mengatasinya di bawah.
 - **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
 - **Pembaca Kartu SD (SD Card Reader):** Belum dicoba.
-- **Grafis Intel Generasi ke-11 (Iris Xe):** Dukungan grafis ini di macOS masih bersifat eksperimental, sehingga beberapa aplikasi berat atau pemutaran video berproteksi (seperti layanan streaming HD di Safari) mungkin belum berjalan sempurna.
+- **Grafis ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
+  - Mencabut dan memasang ulang monitor eksternal lewat DisplayPort atau USB-C bisa menyebabkan layar hitam atau sistem macet (*freeze*).
+  - Beberapa proses konversi gambar bisa membuat aplikasi tiba-tiba tertutup (*crash*).
+  - Beban grafis berat atau pemutaran beberapa video sekaligus (termasuk pratinjau video di App Store) kadang bisa membuat tampilan macet.
+- **Wi-Fi & Fitur Nirkabel Apple ([ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)):**
+  - **Sidecar & Universal Control lewat Wi-Fi** belum didukung (Sidecar lewat kabel USB tetap bisa dipakai).
+  - **Berbagi Koneksi Internet (Internet Sharing) lewat Wi-Fi** belum didukung (berbagi lewat USB atau Bluetooth tetap bisa).
+  - **Instant Hotspot & iPhone Mirroring** belum didukung.
+  - **AirDrop** (belum dicoba di sini) kadang perlu dicoba ulang di percobaan pertama atau kecepatannya lebih lambat tergantung jaringan Wi-Fi setempat.
+  - Sangat bergantung pada versi macOS tertentu — **jangan** memasang patch Wi-Fi dari OCLP bersamaan dengan EFI ini.
 
 ### Cara Mengatasi Bug Sleep / Wake
 Agar laptop tidak freeze atau layar hitam, nonaktifkan mode tidur sistem dan biarkan hanya layarnya saja yang mati saat tidak dipakai. Buka **Terminal**, lalu jalankan perintah berikut:
