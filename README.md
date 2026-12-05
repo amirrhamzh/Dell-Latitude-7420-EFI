@@ -15,6 +15,7 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 | **Memory** | 16 GB LPDDR4X (3733 MHz) |
 | **Storage** | 256 GB Intel NVMe SSD |
 | **Operating System** | macOS Sequoia 15.8.3 |
+| **Bootloader** | OpenCore 1.0.8 |
 
 ### What Works
 - Display & graphics acceleration (Intel Iris Xe)
@@ -52,3 +53,64 @@ sudo pmset -a displaysleep 10
 If you plan to clone or use this EFI, please make sure to:
 1. **Generate your own SMBIOS** (create your own serial number before booting).
 2. **Create your own USB Map** so all USB ports on your laptop work properly.
+
+### EFI Folder Structure
+```text
+EFI
+├── BOOT
+│   └── BOOTx64.efi
+└── OC
+    ├── ACPI
+    │   ├── SSDT-ALS0.aml
+    │   ├── SSDT-EC.aml
+    │   ├── SSDT-GPI0.aml
+    │   ├── SSDT-MCHC.aml
+    │   ├── SSDT-PLUG.aml
+    │   ├── SSDT-PNLF.aml
+    │   ├── SSDT-RTCAWAC.aml
+    │   ├── SSDT-SBUS.aml
+    │   ├── SSDT-USB-Reset.aml
+    │   ├── SSDT-USBX.aml
+    │   └── SSDT-XOSI.aml
+    ├── Drivers
+    │   ├── HfsPlus.efi
+    │   ├── OpenCanopy.efi
+    │   ├── OpenRuntime.efi
+    │   └── ResetNvramEntry.efi
+    ├── Kexts (28 kexts — see table below)
+    ├── Resources
+    ├── OpenCore.efi
+    └── config.plist
+```
+
+### Kext Versions
+| Kext | Version |
+| --- | --- |
+| `AMFIAnchor.kext` | 0.1.2 |
+| `AMFIAnchorInjector.kext` | 1.0.0 |
+| `AppleALC.kext` | 1.9.8 |
+| `BTLEAdvFixup.kext` | 0.9.11 |
+| `BlueToolFixup.kext` | 2.7.3 |
+| `BrightnessKeys.kext` | 1.0.4 |
+| `CPUFriend.kext` | 1.3.0 |
+| `CPUFriendDataProvider.kext` | 1.0.1 |
+| `ForbiddenItlwm.kext` | 0.7.0 |
+| `HoRNDIS.kext` | 9.2 |
+| `IntelBTPatcher.kext` | 2.5.0 |
+| `IntelBluetoothFirmware.kext` | 2.5.0 |
+| `Lilu.kext` | 1.7.2 |
+| `NVMeFix.kext` | 1.1.4 |
+| `RestrictEvents.kext` | 1.1.7 |
+| `SMCBatteryManager.kext` | 1.3.9 |
+| `SMCDellSensors.kext` | 1.3.9 |
+| `SMCLightSensor.kext` | 1.3.9 |
+| `SMCProcessor.kext` | 1.3.9 |
+| `SMCSuperIO.kext` | 1.3.9 |
+| `Sinetek-rtsx.kext` | 9.0.0 |
+| `USBMap.kext` | 1.0 |
+| `VirtualSMC.kext` | 1.3.9 |
+| `VoodooI2C.kext` | 2.9.1 |
+| `VoodooI2CHID.kext` | 1.0 |
+| `VoodooPS2Controller.kext` | 2.3.8 |
+| `WhateverXe.kext` | 0.8.7 |
+| `XHCI-unsupported.kext` | 0.9.2 |

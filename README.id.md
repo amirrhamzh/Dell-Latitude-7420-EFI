@@ -15,6 +15,7 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 | **RAM** | 16 GB LPDDR4X (3733 MHz) |
 | **Penyimpanan** | SSD NVMe 256 GB (Intel) |
 | **Sistem Operasi** | macOS Sequoia 15.8.3 |
+| **Bootloader** | OpenCore 1.0.8 |
 
 ### Yang Sudah Berjalan
 - Layar & tampilan grafis (Intel Iris Xe)
@@ -52,3 +53,64 @@ sudo pmset -a displaysleep 10
 Jika kamu ingin memakai atau meng-clone EFI ini, pastikan untuk melakukan 2 hal berikut terlebih dahulu:
 1. **Buat SMBIOS sendiri** (generate nomor seri baru sebelum digunakan).
 2. **Buat USB Map sendiri** agar semua port USB di laptop kamu terbaca dengan optimal.
+
+### Struktur Folder EFI
+```text
+EFI
+├── BOOT
+│   └── BOOTx64.efi
+└── OC
+    ├── ACPI
+    │   ├── SSDT-ALS0.aml
+    │   ├── SSDT-EC.aml
+    │   ├── SSDT-GPI0.aml
+    │   ├── SSDT-MCHC.aml
+    │   ├── SSDT-PLUG.aml
+    │   ├── SSDT-PNLF.aml
+    │   ├── SSDT-RTCAWAC.aml
+    │   ├── SSDT-SBUS.aml
+    │   ├── SSDT-USB-Reset.aml
+    │   ├── SSDT-USBX.aml
+    │   └── SSDT-XOSI.aml
+    ├── Drivers
+    │   ├── HfsPlus.efi
+    │   ├── OpenCanopy.efi
+    │   ├── OpenRuntime.efi
+    │   └── ResetNvramEntry.efi
+    ├── Kexts (28 kext — lihat tabel di bawah)
+    ├── Resources
+    ├── OpenCore.efi
+    └── config.plist
+```
+
+### Daftar & Versi Kext
+| Kext | Versi |
+| --- | --- |
+| `AMFIAnchor.kext` | 0.1.2 |
+| `AMFIAnchorInjector.kext` | 1.0.0 |
+| `AppleALC.kext` | 1.9.8 |
+| `BTLEAdvFixup.kext` | 0.9.11 |
+| `BlueToolFixup.kext` | 2.7.3 |
+| `BrightnessKeys.kext` | 1.0.4 |
+| `CPUFriend.kext` | 1.3.0 |
+| `CPUFriendDataProvider.kext` | 1.0.1 |
+| `ForbiddenItlwm.kext` | 0.7.0 |
+| `HoRNDIS.kext` | 9.2 |
+| `IntelBTPatcher.kext` | 2.5.0 |
+| `IntelBluetoothFirmware.kext` | 2.5.0 |
+| `Lilu.kext` | 1.7.2 |
+| `NVMeFix.kext` | 1.1.4 |
+| `RestrictEvents.kext` | 1.1.7 |
+| `SMCBatteryManager.kext` | 1.3.9 |
+| `SMCDellSensors.kext` | 1.3.9 |
+| `SMCLightSensor.kext` | 1.3.9 |
+| `SMCProcessor.kext` | 1.3.9 |
+| `SMCSuperIO.kext` | 1.3.9 |
+| `Sinetek-rtsx.kext` | 9.0.0 |
+| `USBMap.kext` | 1.0 |
+| `VirtualSMC.kext` | 1.3.9 |
+| `VoodooI2C.kext` | 2.9.1 |
+| `VoodooI2CHID.kext` | 1.0 |
+| `VoodooPS2Controller.kext` | 2.3.8 |
+| `WhateverXe.kext` | 0.8.7 |
+| `XHCI-unsupported.kext` | 0.9.2 |
