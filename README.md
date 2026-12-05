@@ -54,6 +54,30 @@ If you plan to clone or use this EFI, please make sure to:
 1. **Generate your own SMBIOS** (create your own serial number before booting).
 2. **Create your own USB Map** so all USB ports on your laptop work properly.
 
+### Recommended BIOS Settings (Dell Latitude 7420)
+| Section | Setting | Value |
+| --- | --- | --- |
+| **Boot Configuration** | Secure Boot | **Disabled** |
+| **Storage** | SATA/NVMe Operation | **AHCI/NVMe** *(not RAID On)* |
+| **Pre-Boot Behavior** | Fastboot | **Minimal** or **Thorough** |
+| **Security** | Intel SGX / Absolute | **Disabled** |
+| **Power** | Wake on LAN / WLAN | **Disabled** |
+| **Integrated Devices** | Audio, Camera, WLAN, Bluetooth | **Enabled** |
+
+### Enabling Verbose & Debug Mode
+Verbose boot text and OpenCore debug logging are disabled in this EFI for a cleaner boot. If you run into boot issues and want to see error messages or save logs, edit `EFI/OC/config.plist`:
+
+1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
+   ```text
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter
+   ```
+2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
+   ```text
+   AppleDebug : True
+   ApplePanic : True
+   Target     : 67
+   ```
+
 ### EFI Folder Structure
 ```text
 EFI

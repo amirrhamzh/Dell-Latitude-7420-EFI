@@ -54,6 +54,30 @@ Jika kamu ingin memakai atau meng-clone EFI ini, pastikan untuk melakukan 2 hal 
 1. **Buat SMBIOS sendiri** (generate nomor seri baru sebelum digunakan).
 2. **Buat USB Map sendiri** agar semua port USB di laptop kamu terbaca dengan optimal.
 
+### Pengaturan BIOS yang Disarankan (Dell Latitude 7420)
+| Menu | Pengaturan | Nilai |
+| --- | --- | --- |
+| **Boot Configuration** | Secure Boot | **Disabled** |
+| **Storage** | SATA/NVMe Operation | **AHCI/NVMe** *(bukan RAID On)* |
+| **Pre-Boot Behavior** | Fastboot | **Minimal** atau **Thorough** |
+| **Security** | Intel SGX / Absolute | **Disabled** |
+| **Power** | Wake on LAN / WLAN | **Disabled** |
+| **Integrated Devices** | Audio, Camera, WLAN, Bluetooth | **Enabled** |
+
+### Mengaktifkan Mode Verbose & Debug
+Tampilan teks boot (*verbose*) dan pencatatan log debug OpenCore sengaja dimatikan di EFI ini agar proses menyala terlihat bersih. Jika mengalami kendala saat boot dan ingin menampilkan pesan error atau menyimpan log, ubah `EFI/OC/config.plist`:
+
+1. **Menampilkan teks proses boot (Verbose Mode):** tambahkan `-v` di `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
+   ```text
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter
+   ```
+2. **Menyimpan file log debug OpenCore ke partisi EFI:** ubah nilai berikut di bagian `Misc → Debug`:
+   ```text
+   AppleDebug : True
+   ApplePanic : True
+   Target     : 67
+   ```
+
 ### Struktur Folder EFI
 ```text
 EFI
