@@ -26,7 +26,7 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 - USB ports
 
 ### Limitations & Untested Features
-- **Sleep / Wake:** Does not work properly (the laptop may freeze, show a black screen, or restart when waking up). See the workaround below.
+- **Sleep / Wake (S0ix Deep Idle — Experimental):** Configured using [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (Dell Latitude 7420 firmware only supports Modern Standby / S0ix, not legacy S3). Unplug external displays before sleeping. See the setup & fallback section below.
 - **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
 - **SD Card Reader:** Not tested yet.
 - **Graphics ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
@@ -40,8 +40,14 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
   - **AirDrop** (untested here) may occasionally need a retry on the first attempt or transfer slower depending on local Wi-Fi channels.
   - Tied closely to the specific macOS version — do **not** apply OCLP Wi-Fi patches on top of it.
 
-### Sleep / Wake Workaround
-To avoid crashes or black screens, disable system sleep and let only the display turn off when idle. Open **Terminal** and run:
+### Sleep / Wake (S0ix Deep Idle) Setup & Fallback
+To use S0ix Deep Idle sleep with `S0ixStandby`, run the following in **Terminal** (this re-enables sleep while keeping hibernation/standby/powernap off):
+```bash
+sudo pmset -a disablesleep 0 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+```
+After rebooting, verify Deep Idle is active (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` should show `IOPMDeepIdleSupported = Yes`) and optionally install `S0ixStandby-0.10.8.pkg` from [S0ixStandby Releases](https://github.com/labrouss/S0ixStandby/releases) to inspect sleep depth (`PC10` / `SLP_S0`) and generate Dell `PRW0` wake tables (`wake-ssdt-gen.sh`) if needed.
+
+If you encounter freezes or black screens on wake, disable system sleep as a fallback and let only the display turn off:
 ```bash
 sudo pmset -a disablesleep 1
 sudo pmset -a sleep 0 standby 0 hibernatemode 0 powernap 0 proximitywake 0 tcpkeepalive 0
@@ -69,7 +75,7 @@ Verbose boot text and OpenCore debug logging are disabled in this EFI for a clea
 
 1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
    ```text
@@ -86,9 +92,11 @@ EFI
 └── OC
     ├── ACPI
     │   ├── SSDT-ALS0.aml
+    │   ├── SSDT-DEEPIDLE.aml
     │   ├── SSDT-EC.aml
     │   ├── SSDT-GPI0.aml
     │   ├── SSDT-MCHC.aml
+    │   ├── SSDT-PEPFWD.aml
     │   ├── SSDT-PLUG.aml
     │   ├── SSDT-PNLF.aml
     │   ├── SSDT-RTCAWAC.aml
@@ -101,7 +109,7 @@ EFI
     │   ├── OpenCanopy.efi
     │   ├── OpenRuntime.efi
     │   └── ResetNvramEntry.efi
-    ├── Kexts (28 kexts — see table below)
+    ├── Kexts (30 kexts — see table below)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
@@ -113,18 +121,20 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 |
 | `AMFIAnchorInjector.kext` | 1.0.0 |
 | `AppleALC.kext` | 1.9.8 |
-| `BTLEAdvFixup.kext` | 0.9.11 |
+| `BTLEAdvFixup.kext` | 0.9.13 |
 | `BlueToolFixup.kext` | 2.7.3 |
 | `BrightnessKeys.kext` | 1.0.4 |
 | `CPUFriend.kext` | 1.3.0 |
 | `CPUFriendDataProvider.kext` | 1.0.1 |
-| `ForbiddenItlwm.kext` | 0.7.0 |
+| `DeepIdleInputWake.kext` | 1.1.1 |
+| `ForbiddenItlwm.kext` | 0.7.0-beta.4 |
 | `HoRNDIS.kext` | 9.2 |
 | `IntelBTPatcher.kext` | 2.5.0 |
 | `IntelBluetoothFirmware.kext` | 2.5.0 |
 | `Lilu.kext` | 1.7.2 |
 | `NVMeFix.kext` | 1.1.4 |
 | `RestrictEvents.kext` | 1.1.7 |
+| `S0ixStandby.kext` | 0.10.8 |
 | `SMCBatteryManager.kext` | 1.3.9 |
 | `SMCDellSensors.kext` | 1.3.9 |
 | `SMCLightSensor.kext` | 1.3.9 |
@@ -136,7 +146,7 @@ EFI
 | `VoodooI2C.kext` | 2.9.1 |
 | `VoodooI2CHID.kext` | 1.0 |
 | `VoodooPS2Controller.kext` | 2.3.8 |
-| `WhateverXe.kext` | 0.8.7 |
+| `WhateverXe.kext` | 0.9.0 |
 | `XHCI-unsupported.kext` | 0.9.2 |
 
 ### Credits
@@ -144,6 +154,7 @@ Thanks to all developers and the Hackintosh community who made this possible:
 - [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, and other essential kexts
 - [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
 - [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
+- [labrouss](https://github.com/labrouss/S0ixStandby) — S0ixStandby & DeepIdleInputWake
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & all other kext authors
 
