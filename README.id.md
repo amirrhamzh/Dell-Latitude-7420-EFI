@@ -18,18 +18,16 @@ Folder EFI untuk menjalankan **macOS Tahoe 26.7+** (Darwin 25.x) di laptop **Del
 ### Status & Fitur di Tahoe
 - Layar & akselerasi grafis (Intel Iris Xe via `WhateverXe 0.9.0` — wajib pasang `WhateverXe-Graphics-0.4.6.pkg` di dalam macOS Tahoe 26.7+)
 - Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` build Tahoe, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
+- Audio bawaan (`SimpleHDA 1.0.3` — mengembalikan native AppleHDA dengan AppleALC bawaan memakai `alcid=13` & `shda-lang=en`, tanpa root-patch)
 - Keyboard, touchpad, dan tombol kecerahan layar
 - Indikator baterai & manajemen daya (`S0ixStandby 0.10.8` + `DeepIdleInputWake 1.1.1`)
 - Port USB (`USBMap.kext` dengan key `usb-port-type` / `usb-port-number` format Tahoe)
 
 ### Catatan Khusus Tahoe & Kekurangan
-- **Audio Bawaan (`AppleHDA` dihapus di Tahoe):** Apple menghapus `AppleHDA.kext` bawaan di macOS Tahoe, sehingga `AppleALC.kext` (`alcid=13`) saja tidak otomatis mengeluarkan suara di speaker/jack bawaan. Solusi:
-  1. Restore/pasang `AppleHDA.kext` ke AuxKC (tetap pakai `AppleALC.kext` + `alcid=13` — kualitas terbaik), **atau**
-  2. Matikan `AppleALC.kext` dan ganti dengan `VoodooHDA.kext` versi Tahoe, **atau**
-  3. Gunakan audio Bluetooth / USB DAC / HDMI (berjalan langsung tanpa tambahan).
+- **Audio Bawaan ([SimpleHDA](https://github.com/laobamac/SimpleHDA) `1.0.3`):** Apple menghapus `AppleHDA.kext` bawaan di macOS Tahoe. EFI ini memasang `SimpleHDA.kext` (`MinKernel 25.0.0`) yang sudah menyertakan AppleALC bawaan (`alcid=13`, `shda-lang=en`) serta menonaktifkan `AppleALC.kext` eksternal agar suara langsung jalan lewat OpenCore tanpa root-patch. Opsional: pasang `SimpleHDA-HAL-1.0.3.pkg` dari rilis SimpleHDA untuk dukungan HAL penuh, atau tambahkan `-shdavd` di `boot-args` untuk fallback ke backend VoodooHDA bawaan.
 - **Upgrade dari Sequoia atau Update Inkremental Tahoe:** Gunakan `EFI/OC/config-upgrade.plist` (sementara rename menjadi `config.plist`) lalu boot 1× **sebelum** menjalankan upgrade/update macOS. Profil ini mematikan sementara `BlueToolFixup`, `BTLEAdvFixup`, `S0ixStandby`, `DeepIdleInputWake`, dan flag `-btleadv*`/`-s0ix*` agar installer tidak gagal. Kembalikan ke `config.plist` penuh setelah masuk desktop Tahoe.
 - **Grafis pasca-install:** Setelah masuk desktop macOS Tahoe 26.7+, install ulang `WhateverXe-Graphics-0.4.6.pkg` (atau versi terbaru) lalu restart. Untuk clean install USB, gunakan `AutoPkg-Assets.pkg` + `AutoPkgInstaller 1.0.4` + `-autopkgbeta` + `csr-active-config = 030A0000`.
-- **Kext dinonaktifkan di `config.plist` Tahoe:** `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, dan `VoodooPS2Trackpad.kext`.
+- **Kext dinonaktifkan di `config.plist` Tahoe:** `AppleALC.kext` *(ditangani ALC bawaan `SimpleHDA.kext`)*, `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, dan `VoodooPS2Trackpad.kext`.
 - **Sleep / Wake (S0ix Deep Idle — Eksperimental):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy). Cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
 - **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
 - **Pembaca Kartu SD (SD Card Reader):** Belum dicoba.
@@ -79,7 +77,7 @@ Tampilan teks boot (*verbose*) dan pencatatan log debug OpenCore sengaja dimatik
 
 1. **Menampilkan teks proses boot (Verbose Mode):** tambahkan `-v` di `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Menyimpan file log debug OpenCore ke partisi EFI:** ubah nilai berikut di bagian `Misc → Debug`:
    ```text
@@ -113,7 +111,7 @@ EFI
     │   ├── OpenCanopy.efi
     │   ├── OpenRuntime.efi
     │   └── ResetNvramEntry.efi
-    ├── Kexts (30 kext — lihat tabel di bawah)
+    ├── Kexts (31 kext — lihat tabel di bawah)
     ├── Resources
     ├── OpenCore.efi
     ├── config.plist
@@ -146,6 +144,7 @@ EFI
 | `SMCLightSensor.kext` | 1.3.9 |
 | `SMCProcessor.kext` | 1.3.9 |
 | `SMCSuperIO.kext` | 1.3.9 |
+| `SimpleHDA.kext` | 1.0.3 |
 | `Sinetek-rtsx.kext` | 9.0.0 |
 | `USBMap.kext` | 1.0 |
 | `VirtualSMC.kext` | 1.3.9 |
@@ -161,6 +160,7 @@ Terima kasih kepada seluruh pengembang dan komunitas Hackintosh yang memungkinka
 - [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
 - [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
 - [labrouss](https://github.com/labrouss/S0ixStandby) — S0ixStandby & DeepIdleInputWake
+- [laobamac](https://github.com/laobamac/SimpleHDA) — SimpleHDA
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & seluruh pengembang kext lainnya
 

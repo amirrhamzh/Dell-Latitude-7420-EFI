@@ -18,18 +18,16 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 ### What Works / Status on Tahoe
 - Display & graphics acceleration (Intel Iris Xe via `WhateverXe 0.9.0` — requires installing `WhateverXe-Graphics-0.4.6.pkg` inside macOS Tahoe 26.7+)
 - Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` Tahoe builds, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
+- Onboard audio (`SimpleHDA 1.0.3` — restores native AppleHDA with embedded AppleALC using `alcid=13` & `shda-lang=en`, no root-patching needed)
 - Keyboard, touchpad, and brightness keys
 - Battery indicator & power management (`S0ixStandby 0.10.8` + `DeepIdleInputWake 1.1.1`)
 - USB ports (`USBMap.kext` with Tahoe `usb-port-type` / `usb-port-number` keys)
 
 ### Tahoe-Specific Notes & Limitations
-- **Onboard Audio (`AppleHDA` removed in Tahoe):** Apple removed `AppleHDA.kext` in macOS Tahoe, so `AppleALC.kext` (`alcid=13`) alone will not output sound on built-in speakers/3.5mm jack until you either:
-  1. Restore/install `AppleHDA.kext` into AuxKC (keeps `AppleALC.kext` + `alcid=13` working — best audio quality), **or**
-  2. Disable `AppleALC.kext` and switch to a Tahoe-compatible `VoodooHDA.kext`, **or**
-  3. Use Bluetooth / USB DAC / HDMI audio (works natively).
+- **Onboard Audio ([SimpleHDA](https://github.com/laobamac/SimpleHDA) `1.0.3`):** Apple removed `AppleHDA.kext` in macOS Tahoe. This EFI includes `SimpleHDA.kext` (`MinKernel 25.0.0`) with embedded AppleALC (`alcid=13`, `shda-lang=en`) and disables external `AppleALC.kext` so audio works via OpenCore without root patches. Optionally install `SimpleHDA-HAL-1.0.3.pkg` from SimpleHDA Releases for full AppleHDA HAL features, or add `-shdavd` to `boot-args` to fall back to the embedded generic VoodooHDA backend.
 - **Upgrading from Sequoia or installing Tahoe incremental updates:** Use `EFI/OC/config-upgrade.plist` (temporarily rename to `config.plist`) and boot once **before** running the macOS upgrade/update. It disables `BlueToolFixup`, `BTLEAdvFixup`, `S0ixStandby`, `DeepIdleInputWake`, and `-btleadv*`/`-s0ix*` flags so macOS updates do not fail. Switch back to the full `config.plist` after reaching the Tahoe desktop.
 - **Graphics post-install:** After installing/upgrading to macOS Tahoe 26.7+, install `WhateverXe-Graphics-0.4.6.pkg` (or newer) and restart. For a fresh USB installation, use `AutoPkg-Assets.pkg` + `AutoPkgInstaller 1.0.4` + `-autopkgbeta` + `csr-active-config = 030A0000`.
-- **Disabled kexts in Tahoe `config.plist`:** `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, and `VoodooPS2Trackpad.kext`.
+- **Disabled kexts in Tahoe `config.plist`:** `AppleALC.kext` *(handled by embedded ALC in `SimpleHDA.kext`)*, `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, and `VoodooPS2Trackpad.kext`.
 - **Sleep / Wake (S0ix Deep Idle — Experimental):** Configured using [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (Dell Latitude 7420 firmware only supports Modern Standby / S0ix, not legacy S3). Unplug external displays before sleeping. See the setup & fallback section below.
 - **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
 - **SD Card Reader:** Not tested yet.
@@ -79,7 +77,7 @@ Verbose boot text and OpenCore debug logging are disabled in this EFI for a clea
 
 1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
    ```text
@@ -113,7 +111,7 @@ EFI
     │   ├── OpenCanopy.efi
     │   ├── OpenRuntime.efi
     │   └── ResetNvramEntry.efi
-    ├── Kexts (30 kexts — see table below)
+    ├── Kexts (31 kexts — see table below)
     ├── Resources
     ├── OpenCore.efi
     ├── config.plist
@@ -146,6 +144,7 @@ EFI
 | `SMCLightSensor.kext` | 1.3.9 |
 | `SMCProcessor.kext` | 1.3.9 |
 | `SMCSuperIO.kext` | 1.3.9 |
+| `SimpleHDA.kext` | 1.0.3 |
 | `Sinetek-rtsx.kext` | 9.0.0 |
 | `USBMap.kext` | 1.0 |
 | `VirtualSMC.kext` | 1.3.9 |
@@ -161,6 +160,7 @@ Thanks to all developers and the Hackintosh community who made this possible:
 - [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
 - [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
 - [labrouss](https://github.com/labrouss/S0ixStandby) — S0ixStandby & DeepIdleInputWake
+- [laobamac](https://github.com/laobamac/SimpleHDA) — SimpleHDA
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & all other kext authors
 
