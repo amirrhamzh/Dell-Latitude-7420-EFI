@@ -878,7 +878,7 @@
                     <key>Comment</key>
                     <string>V9.2 | HoRNDIS.kext</string>
                     <key>Enabled</key>
-                    <true/>
+                    <false/>
                     <key>ExecutablePath</key>
                     <string>Contents/MacOS/HoRNDIS</string>
                     <key>MaxKernel</key>
@@ -894,15 +894,15 @@
                     <key>BundlePath</key>
                     <string>BTLEAdvFixup.kext</string>
                     <key>Comment</key>
-                    <string>V0.9.13</string>
+                    <string>V0.9.13 (Tahoe)</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
                     <string>Contents/MacOS/BTLEAdvFixup</string>
                     <key>MaxKernel</key>
-                    <string>24.99.99</string>
+                    <string>25.99.99</string>
                     <key>MinKernel</key>
-                    <string>24.2.0</string>
+                    <string>25.0.0</string>
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
@@ -912,15 +912,15 @@
                     <key>BundlePath</key>
                     <string>ForbiddenItlwm.kext</string>
                     <key>Comment</key>
-                    <string>V0.7.0-beta.4</string>
+                    <string>V0.7.0-beta.4 (Tahoe)</string>
                     <key>Enabled</key>
                     <true/>
                     <key>ExecutablePath</key>
                     <string>Contents/MacOS/ForbiddenItlwm</string>
                     <key>MaxKernel</key>
-                    <string>24.99.99</string>
+                    <string>25.99.99</string>
                     <key>MinKernel</key>
-                    <string>24.2.0</string>
+                    <string>25.0.0</string>
                     <key>PlistPath</key>
                     <string>Contents/Info.plist</string>
                 </dict>
@@ -1126,11 +1126,11 @@
                 <key>PollAppleHotKeys</key>
                 <false/>
                 <key>ShowPicker</key>
-                <false/>
+                <true/>
                 <key>TakeoffDelay</key>
                 <integer>0</integer>
                 <key>Timeout</key>
-                <integer>2</integer>
+                <integer>5</integer>
             </dict>
             <key>Debug</key>
             <dict>
@@ -1247,7 +1247,7 @@
                     <key>bluetoothInternalControllerInfo</key>
                     <data>AAAAAAAAAAAAAAAAAAA=</data>
                     <key>boot-args</key>
-                    <string>debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp</string>
+                    <string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp</string>
                     <key>csr-active-config</key>
                     <data>AwgAAA==</data>
                     <key>prev-lang:kbd</key>

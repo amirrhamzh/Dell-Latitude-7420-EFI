@@ -1,10 +1,8 @@
-# Dell Latitude 7420 — macOS Sequoia EFI
+# Dell Latitude 7420 — macOS Tahoe EFI
 
 [English](README.md) | **Bahasa Indonesia**
 
-![About This Mac](assets/Screenshot-01.png)
-
-Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 7420**.
+Folder EFI untuk menjalankan **macOS Tahoe 26.7+** (Darwin 25.x) di laptop **Dell Latitude 7420**. *(Untuk macOS Sequoia 15.8.3, gunakan branch `main`.)*
 
 ### Spesifikasi Laptop
 | Komponen | Detail |
@@ -14,18 +12,24 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 | **Grafis** | Intel Iris Xe Graphics |
 | **RAM** | 16 GB LPDDR4X |
 | **Penyimpanan** | SSD NVMe 256 GB (Intel) |
-| **Sistem Operasi** | macOS Sequoia 15.8.3 |
+| **Sistem Operasi** | macOS Tahoe 26.7+ |
 | **Bootloader** | OpenCore 1.0.8 |
 
-### Yang Sudah Berjalan
-- Layar & tampilan grafis (Intel Iris Xe)
-- Wi-Fi & Bluetooth
-- Speaker & mikrofon bawaan
+### Status & Fitur di Tahoe
+- Layar & akselerasi grafis (Intel Iris Xe via `WhateverXe 0.9.0` — wajib pasang `WhateverXe-Graphics-0.4.6.pkg` di dalam macOS Tahoe 26.7+)
+- Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` build Tahoe, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
 - Keyboard, touchpad, dan tombol kecerahan layar
-- Indikator baterai & manajemen daya
-- Port USB
+- Indikator baterai & manajemen daya (`S0ixStandby 0.10.8` + `DeepIdleInputWake 1.1.1`)
+- Port USB (`USBMap.kext` dengan key `usb-port-type` / `usb-port-number` format Tahoe)
 
-### Kekurangan & Belum Dicoba
+### Catatan Khusus Tahoe & Kekurangan
+- **Audio Bawaan (`AppleHDA` dihapus di Tahoe):** Apple menghapus `AppleHDA.kext` bawaan di macOS Tahoe, sehingga `AppleALC.kext` (`alcid=13`) saja tidak otomatis mengeluarkan suara di speaker/jack bawaan. Solusi:
+  1. Restore/pasang `AppleHDA.kext` ke AuxKC (tetap pakai `AppleALC.kext` + `alcid=13` — kualitas terbaik), **atau**
+  2. Matikan `AppleALC.kext` dan ganti dengan `VoodooHDA.kext` versi Tahoe, **atau**
+  3. Gunakan audio Bluetooth / USB DAC / HDMI (berjalan langsung tanpa tambahan).
+- **Upgrade dari Sequoia atau Update Inkremental Tahoe:** Gunakan `EFI/OC/config-upgrade.plist` (sementara rename menjadi `config.plist`) lalu boot 1× **sebelum** menjalankan upgrade/update macOS. Profil ini mematikan sementara `BlueToolFixup`, `BTLEAdvFixup`, `S0ixStandby`, `DeepIdleInputWake`, dan flag `-btleadv*`/`-s0ix*` agar installer tidak gagal. Kembalikan ke `config.plist` penuh setelah masuk desktop Tahoe.
+- **Grafis pasca-install:** Setelah masuk desktop macOS Tahoe 26.7+, install ulang `WhateverXe-Graphics-0.4.6.pkg` (atau versi terbaru) lalu restart. Untuk clean install USB, gunakan `AutoPkg-Assets.pkg` + `AutoPkgInstaller 1.0.4` + `-autopkgbeta` + `csr-active-config = 030A0000`.
+- **Kext dinonaktifkan di `config.plist` Tahoe:** `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, dan `VoodooPS2Trackpad.kext`.
 - **Sleep / Wake (S0ix Deep Idle — Eksperimental):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy). Cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
 - **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
 - **Pembaca Kartu SD (SD Card Reader):** Belum dicoba.
@@ -112,7 +116,9 @@ EFI
     ├── Kexts (30 kext — lihat tabel di bawah)
     ├── Resources
     ├── OpenCore.efi
-    └── config.plist
+    ├── config.plist
+    ├── config-upgrade.plist
+    └── config-recovery.plist
 ```
 
 ### Daftar & Versi Kext
@@ -121,13 +127,13 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 |
 | `AMFIAnchorInjector.kext` | 1.0.0 |
 | `AppleALC.kext` | 1.9.8 |
-| `BTLEAdvFixup.kext` | 0.9.13 |
+| `BTLEAdvFixup.kext` | 0.9.13 *(Tahoe)* |
 | `BlueToolFixup.kext` | 2.7.3 |
 | `BrightnessKeys.kext` | 1.0.4 |
 | `CPUFriend.kext` | 1.3.0 |
 | `CPUFriendDataProvider.kext` | 1.0.1 |
 | `DeepIdleInputWake.kext` | 1.1.1 |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 |
+| `ForbiddenItlwm.kext` | 0.7.0-beta.4 *(Tahoe)* |
 | `HoRNDIS.kext` | 9.2 |
 | `IntelBTPatcher.kext` | 2.5.0 |
 | `IntelBluetoothFirmware.kext` | 2.5.0 |
