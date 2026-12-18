@@ -19,8 +19,8 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 - Display & graphics acceleration (Intel Iris Xe via `WhateverXe 0.9.0` — requires installing `WhateverXe-Graphics-0.4.6.pkg` inside macOS Tahoe 26.7+)
 - Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` Tahoe builds, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
 - Onboard audio (`SimpleHDA 1.0.3` — restores native AppleHDA with embedded AppleALC using `alcid=13` & `shda-lang=en`, no root-patching needed)
-- Keyboard, touchpad, and brightness keys
-- Battery indicator & power management
+- Keyboard, touchpad, and brightness keys (`VoodooPS2Keyboard` disables scancode `0x46` / `Fn+S` Scroll Lock via `Custom PS2 Map` so it no longer triggers brightness down while dedicated brightness keys stay handled by `BrightnessKeys.kext`)
+- Battery indicator & power management (`CPUFriendDataProvider.kext` tuned for lower idle power: `LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`, plus `-btleadvnodupfilter` removed from `boot-args`)
 - Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3` — `PC10 = 99%`, `CC7 = 99%`, 0 dark wakes on battery & AC, native lid auto-wake via `SSDT-LID-PRW0.aml`, and keyboard wake via `DeepIdleInputWake 1.1.1`)
 - USB ports (`USBMap.kext` with Tahoe `usb-port-type` / `usb-port-number` keys)
 
@@ -79,7 +79,7 @@ Verbose boot text and OpenCore debug logging are disabled in this EFI for a clea
 
 1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
    ```text

@@ -19,8 +19,8 @@ Folder EFI untuk menjalankan **macOS Tahoe 26.7+** (Darwin 25.x) di laptop **Del
 - Layar & akselerasi grafis (Intel Iris Xe via `WhateverXe 0.9.0` — wajib pasang `WhateverXe-Graphics-0.4.6.pkg` di dalam macOS Tahoe 26.7+)
 - Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` build Tahoe, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
 - Audio bawaan (`SimpleHDA 1.0.3` — mengembalikan native AppleHDA dengan AppleALC bawaan memakai `alcid=13` & `shda-lang=en`, tanpa root-patch)
-- Keyboard, touchpad, dan tombol kecerahan layar
-- Indikator baterai & manajemen daya
+- Keyboard, touchpad, dan tombol kecerahan layar (`VoodooPS2Keyboard` menonaktifkan scancode `0x46` / `Fn+S` Scroll Lock lewat `Custom PS2 Map` agar tidak lagi menurunkan kecerahan, sementara tombol kecerahan asli tetap ditangani `BrightnessKeys.kext`)
+- Indikator baterai & manajemen daya (`CPUFriendDataProvider.kext` dioptimalkan untuk efisiensi baterai: `LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`, serta flag `-btleadvnodupfilter` dihapus dari `boot-args`)
 - Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3` — `PC10 = 99%`, `CC7 = 99%`, 0 dark wake di baterai & AC, lid auto-wake native via `SSDT-LID-PRW0.aml`, dan bangun lewat keyboard via `DeepIdleInputWake 1.1.1`)
 - Port USB (`USBMap.kext` dengan key `usb-port-type` / `usb-port-number` format Tahoe)
 
@@ -79,7 +79,7 @@ Tampilan teks boot (*verbose*) dan pencatatan log debug OpenCore sengaja dimatik
 
 1. **Menampilkan teks proses boot (Verbose Mode):** tambahkan `-v` di `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Menyimpan file log debug OpenCore ke partisi EFI:** ubah nilai berikut di bagian `Misc → Debug`:
    ```text
