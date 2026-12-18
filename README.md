@@ -29,7 +29,7 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 ### Limitations & Untested Features
 - **Sleep / Wake (S0ix Deep Idle):** Configured using [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (native `LID0` auto-wake via EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), and `DeepIdleInputWake` (keyboard wake) — Dell Latitude 7420 firmware only supports Modern Standby / S0ix, not legacy S3. `-s0ixd3` puts driverless PCI devices (including the disabled Realtek SD card reader) into D3hot so the package reaches `PC10` without disabling the SD reader in BIOS (Windows dual-boot safe). Always unplug external displays before sleeping. See the setup & fallback section below.
 - **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
-- **SD Card Reader:** Not tested yet.
+- **SD Card Reader:** Not working — SD cards are not detected in macOS (`Sinetek-rtsx.kext` is disabled so S0ix Deep Idle reaches `PC10` without disabling the reader in BIOS; use an external USB card reader instead).
 - **Graphics ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
   - Unplugging and reconnecting an external monitor via DisplayPort or USB-C can cause a black screen or system freeze.
   - Some image-conversion actions may cause apps to crash.

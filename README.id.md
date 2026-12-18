@@ -29,7 +29,7 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 ### Kekurangan & Belum Dicoba
 - **Sleep / Wake (S0ix Deep Idle):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (lid auto-wake native `LID0` lewat EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), dan `DeepIdleInputWake` (bangun lewat keyboard) — firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy. `-s0ixd3` menempatkan perangkat PCI tanpa driver (termasuk SD Card Reader Realtek yang dinonaktifkan) ke D3hot agar paket CPU mencapai `PC10` tanpa perlu mematikan SD Reader di BIOS (aman untuk dual-boot Windows). Selalu cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
 - **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
-- **Pembaca Kartu SD (SD Card Reader):** Belum dicoba.
+- **Pembaca Kartu SD (SD Card Reader):** Tidak terbaca di macOS (`Sinetek-rtsx.kext` dinonaktifkan agar S0ix Deep Idle tetap mencapai `PC10` tanpa perlu mematikan SD Reader di BIOS; gunakan card reader USB eksternal sebagai gantinya).
 - **Grafis ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
   - Mencabut dan memasang ulang monitor eksternal lewat DisplayPort atau USB-C bisa menyebabkan layar hitam atau sistem macet (*freeze*).
   - Beberapa proses konversi gambar bisa membuat aplikasi tiba-tiba tertutup (*crash*).
