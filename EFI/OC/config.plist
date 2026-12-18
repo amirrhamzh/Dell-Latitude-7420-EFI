@@ -110,6 +110,14 @@
                     <key>Path</key>
                     <string>SSDT-PEPFWD.aml</string>
                 </dict>
+                <dict>
+                    <key>Comment</key>
+                    <string>S0ixStandby Lid Wake PRW0 (LID0 EC GPE 0x6E)</string>
+                    <key>Enabled</key>
+                    <true/>
+                    <key>Path</key>
+                    <string>SSDT-LID-PRW0.aml</string>
+                </dict>
             </array>
             <key>Delete</key>
             <array/>
@@ -1265,7 +1273,7 @@
                     <key>bluetoothInternalControllerInfo</key>
                     <data>AAAAAAAAAAAAAAAAAAA=</data>
                     <key>boot-args</key>
-                    <string>-v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp</string>
+                    <string>debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp</string>
                     <key>csr-active-config</key>
                     <data>AwgAAA==</data>
                     <key>prev-lang:kbd</key>

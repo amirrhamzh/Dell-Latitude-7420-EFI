@@ -12,7 +12,7 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 | **Graphics** | Intel Iris Xe Graphics |
 | **Memory** | 16 GB LPDDR4X |
 | **Storage** | 256 GB Intel NVMe SSD |
-| **Operating System** | macOS Tahoe 26.7+ |
+| **Operating System** | macOS Tahoe 26.7+ *(tested on 26.7.4)* |
 | **Bootloader** | OpenCore 1.0.8 |
 
 ### What Works / Status on Tahoe
@@ -20,7 +20,8 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 - Wi-Fi & Bluetooth (`ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` Tahoe builds, `MinKernel 25.0.0`–`MaxKernel 25.99.99`)
 - Onboard audio (`SimpleHDA 1.0.3` — restores native AppleHDA with embedded AppleALC using `alcid=13` & `shda-lang=en`, no root-patching needed)
 - Keyboard, touchpad, and brightness keys
-- Battery indicator & power management (`S0ixStandby 0.10.8` + `DeepIdleInputWake 1.1.1`)
+- Battery indicator & power management
+- Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3` — `PC10 = 99%`, `CC7 = 99%`, 0 dark wakes on battery & AC, native lid auto-wake via `SSDT-LID-PRW0.aml`, and keyboard wake via `DeepIdleInputWake 1.1.1`)
 - USB ports (`USBMap.kext` with Tahoe `usb-port-type` / `usb-port-number` keys)
 
 ### Tahoe-Specific Notes & Limitations
@@ -28,7 +29,8 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 - **Upgrading from Sequoia or installing Tahoe incremental updates:** Use `EFI/OC/config-upgrade.plist` (temporarily rename to `config.plist`) and boot once **before** running the macOS upgrade/update. It disables `BlueToolFixup`, `BTLEAdvFixup`, `S0ixStandby`, `DeepIdleInputWake`, and `-btleadv*`/`-s0ix*` flags so macOS updates do not fail. Switch back to the full `config.plist` after reaching the Tahoe desktop.
 - **Graphics post-install:** After installing/upgrading to macOS Tahoe 26.7+, install `WhateverXe-Graphics-0.4.6.pkg` (or newer) and restart. For a fresh USB installation, use `AutoPkg-Assets.pkg` + `AutoPkgInstaller 1.0.4` + `-autopkgbeta` + `csr-active-config = 030A0000`.
 - **Disabled kexts in Tahoe `config.plist`:** `AppleALC.kext` *(handled by embedded ALC in `SimpleHDA.kext`)*, `HoRNDIS.kext`, `Sinetek-rtsx.kext`, `IntelBTPatcher.kext`, `SMCDellSensors.kext`, `SMCSuperIO.kext`, `VoodooPS2Mouse.kext`, and `VoodooPS2Trackpad.kext`.
-- **Sleep / Wake (S0ix Deep Idle — Experimental):** Configured using [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (Dell Latitude 7420 firmware only supports Modern Standby / S0ix, not legacy S3). Unplug external displays before sleeping. See the setup & fallback section below.
+- **Sleep / Wake (S0ix Deep Idle):** Tested working on both battery and AC using [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (native `LID0` auto-wake via EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), and `DeepIdleInputWake` (keyboard wake). Reaches `PC10 = 99%` / `CC7 = 99%` without disabling the Realtek SD card reader in BIOS (Windows dual-boot safe). Always unplug external displays before sleeping. See the setup & fallback section below.
+- **Boot Login Screen Green-Bars / Blue-Tint Fix (`WhateverXe-Graphics 0.4.6`):** On Tahoe, `DefaultDesktop.heic` (HEVC 4:4:4) renders with green horizontal bars on Metal. Even after selecting a custom wallpaper, `wallpaperexportd` saves `/var/db/Wallpapers/<UUID>/Wallpaper.png` as `0600` inside `0700` folders, so `SecurityAgent` (`euid=92`) falls back to `DefaultDesktop.heic` at the initial boot login screen. Fix by making the exported PNG readable (`sudo chmod 755 /var/db/Wallpapers /var/db/Wallpapers/<UUID> && sudo chmod 644 /var/db/Wallpapers/<UUID>/Wallpaper.png`) and optionally automate it with a root `LaunchDaemon` (`WatchPaths` on `/var/db/Wallpapers`).
 - **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
 - **SD Card Reader:** Not tested yet.
 - **Graphics ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
@@ -45,9 +47,9 @@ EFI configuration for running **macOS Tahoe 26.7+** (Darwin 25.x) on a **Dell La
 ### Sleep / Wake (S0ix Deep Idle) Setup & Fallback
 To use S0ix Deep Idle sleep with `S0ixStandby`, run the following in **Terminal** (this re-enables sleep while keeping hibernation/standby/powernap off):
 ```bash
-sudo pmset -a disablesleep 0 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+sudo pmset -a disablesleep 0 lidwake 1 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
 ```
-After rebooting, verify Deep Idle is active (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` should show `IOPMDeepIdleSupported = Yes`) and optionally install `S0ixStandby-0.10.8.pkg` from [S0ixStandby Releases](https://github.com/labrouss/S0ixStandby/releases) to inspect sleep depth (`PC10` / `SLP_S0`) and generate Dell `PRW0` wake tables (`wake-ssdt-gen.sh`) if needed.
+After rebooting, verify Deep Idle and native lid wake are active (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` shows `IOPMDeepIdleSupported = Yes`, and `ioreg -p IOACPIPlane -r -n LID0 -lw0 | grep acpi-wake` shows `acpi-wake-s0-gpe = 110` from the bundled `SSDT-LID-PRW0.aml`). Optionally install `S0ixStandby-0.10.8.pkg` from [S0ixStandby Releases](https://github.com/labrouss/S0ixStandby/releases) to inspect sleep depth (`PC10` / `CC7`).
 
 If you encounter freezes or black screens on wake, disable system sleep as a fallback and let only the display turn off:
 ```bash
@@ -77,7 +79,7 @@ Verbose boot text and OpenCore debug logging are disabled in this EFI for a clea
 
 1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 shda-lang=en -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
    ```text
@@ -97,6 +99,7 @@ EFI
     │   ├── SSDT-DEEPIDLE.aml
     │   ├── SSDT-EC.aml
     │   ├── SSDT-GPI0.aml
+    │   ├── SSDT-LID-PRW0.aml
     │   ├── SSDT-MCHC.aml
     │   ├── SSDT-PEPFWD.aml
     │   ├── SSDT-PLUG.aml
