@@ -1,10 +1,18 @@
-# Dell Latitude 7420 — macOS Sequoia EFI
+# Dell Latitude 7420 — OpenCore Hackintosh EFI
 
 [English](README.md) | **Bahasa Indonesia**
 
 ![About This Mac](assets/Screenshot-01.png)
 
-Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 7420**. *(Untuk macOS Tahoe 26.7+, gunakan branch `tahoe`.)*
+Konfigurasi EFI OpenCore **1.0.8** untuk menjalankan macOS di laptop **Dell Latitude 7420** (Intel Generasi ke-11 Tiger Lake + Intel Iris Xe). Kedua versi macOS tersedia dalam folder terpisah di branch `main`.
+
+### Daftar Konfigurasi EFI
+| Versi macOS | Folder | Status | Ringkasan |
+| --- | --- | --- | --- |
+| **macOS Tahoe 26.7+** *(teruji di 26.7.4)* | [`tahoe/`](tahoe/README.id.md) | Terbaru | Audio native `SimpleHDA 1.0.3`, `ForbiddenItlwm` & `BTLEAdvFixup` build Tahoe, tuning baterai `CPUFriendDataProvider`, `S0ixStandby` (`PC10`/`CC7` 99%), lid auto-wake native, `config-upgrade.plist` |
+| **macOS Sequoia 15.8.3** | [`sequoia/`](sequoia/README.id.md) | Stabil | `AppleALC 1.9.8`, `WhateverXe 0.9.0`, `ForbiddenItlwm 0.7.0-beta.4`, `S0ixStandby 0.10.8`, lid auto-wake native, perbaikan `Fn+S` Scroll Lock |
+
+> Buka folder sesuai versi macOS yang digunakan ([`tahoe/README.id.md`](tahoe/README.id.md) atau [`sequoia/README.id.md`](sequoia/README.id.md)) untuk dokumentasi lengkap, daftar versi kext, perintah sleep/wake, dan catatan pasca-instalasi.
 
 ### Spesifikasi Laptop
 | Komponen | Detail |
@@ -14,52 +22,27 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 | **Grafis** | Intel Iris Xe Graphics |
 | **RAM** | 16 GB LPDDR4X |
 | **Penyimpanan** | SSD NVMe 256 GB (Intel) |
-| **Sistem Operasi** | macOS Sequoia 15.8.3 |
 | **Bootloader** | OpenCore 1.0.8 |
 
-### Yang Sudah Berjalan
-- Layar & tampilan grafis (Intel Iris Xe)
-- Wi-Fi & Bluetooth
-- Speaker & mikrofon bawaan
-- Keyboard, touchpad, dan tombol kecerahan layar (`VoodooPS2Keyboard` menonaktifkan scancode `0x46` / `Fn+S` Scroll Lock lewat `Custom PS2 Map` agar tidak lagi menurunkan kecerahan, sementara tombol kecerahan asli tetap ditangani `BrightnessKeys.kext`)
-- Indikator baterai & manajemen daya
-- Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3`, lid auto-wake native via `SSDT-LID-PRW0.aml`, dan bangun lewat keyboard via `DeepIdleInputWake 1.1.1`)
-- Port USB
-
-### Kekurangan & Belum Dicoba
-- **Sleep / Wake (S0ix Deep Idle):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (lid auto-wake native `LID0` lewat EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), dan `DeepIdleInputWake` (bangun lewat keyboard) — firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy. `-s0ixd3` menempatkan perangkat PCI tanpa driver (termasuk SD Card Reader Realtek yang dinonaktifkan) ke D3hot agar paket CPU mencapai `PC10` tanpa perlu mematikan SD Reader di BIOS (aman untuk dual-boot Windows). Selalu cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
-- **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
-- **Pembaca Kartu SD (SD Card Reader):** Tidak terbaca di macOS (`Sinetek-rtsx.kext` dinonaktifkan agar S0ix Deep Idle tetap mencapai `PC10` tanpa perlu mematikan SD Reader di BIOS; gunakan card reader USB eksternal sebagai gantinya).
-- **Grafis ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
-  - Mencabut dan memasang ulang monitor eksternal lewat DisplayPort atau USB-C bisa menyebabkan layar hitam atau sistem macet (*freeze*).
-  - Beberapa proses konversi gambar bisa membuat aplikasi tiba-tiba tertutup (*crash*).
-  - Beban grafis berat atau pemutaran beberapa video sekaligus (termasuk pratinjau video di App Store) kadang bisa membuat tampilan macet.
-- **Wi-Fi & Fitur Nirkabel Apple ([ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)):**
-  - **Sidecar & Universal Control lewat Wi-Fi** belum didukung (Sidecar lewat kabel USB tetap bisa dipakai).
-  - **Berbagi Koneksi Internet (Internet Sharing) lewat Wi-Fi** belum didukung (berbagi lewat USB atau Bluetooth tetap bisa).
-  - **Instant Hotspot & iPhone Mirroring** belum didukung.
-  - **AirDrop** (belum dicoba di sini) kadang perlu dicoba ulang di percobaan pertama atau kecepatannya lebih lambat tergantung jaringan Wi-Fi setempat.
-  - Sangat bergantung pada versi macOS tertentu — **jangan** memasang patch Wi-Fi dari OCLP bersamaan dengan EFI ini.
-
-### Pengaturan Sleep / Wake (S0ix Deep Idle) & Alternatif
-Untuk memakai mode tidur S0ix Deep Idle bersama `S0ixStandby`, jalankan perintah berikut di **Terminal** (mengaktifkan kembali sleep sambil mematikan hibernasi/standby/powernap):
-```bash
-sudo pmset -a disablesleep 0 lidwake 1 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+### Struktur Repository
+```text
+.
+├── sequoia/        # EFI & dokumentasi macOS Sequoia 15.8.3
+│   ├── EFI/
+│   ├── README.md
+│   └── README.id.md
+├── tahoe/          # EFI & dokumentasi macOS Tahoe 26.7+
+│   ├── EFI/
+│   ├── README.md
+│   └── README.id.md
+├── assets/
+└── LICENSE
 ```
-Setelah restart, pastikan Deep Idle dan lid auto-wake native aktif (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` menampilkan `IOPMDeepIdleSupported = Yes`, dan `ioreg -p IOACPIPlane -r -n LID0 -lw0 | grep acpi-wake` menampilkan `acpi-wake-s0-gpe = 110` dari `SSDT-LID-PRW0.aml` yang sudah disertakan). Opsional: pasang `S0ixStandby-0.10.8.pkg` dari [Rilis S0ixStandby](https://github.com/labrouss/S0ixStandby/releases) untuk memantau kedalaman sleep (`PC10` / `CC7`).
-
-Jika masih mengalami freeze atau layar hitam saat bangun, gunakan alternatif menonaktifkan mode tidur sistem sehingga hanya layar saja yang mati saat idle:
-```bash
-sudo pmset -a disablesleep 1
-sudo pmset -a sleep 0 standby 0 hibernatemode 0 powernap 0 proximitywake 0 tcpkeepalive 0
-sudo pmset -a displaysleep 10
-```
-*(Angka `10` adalah waktu dalam menit sebelum layar mati otomatis dan bisa diubah sesuai selera. Jika laptop tidak dipakai dalam waktu lama, sebaiknya langsung **Shut Down** saja daripada ditutup dalam mode sleep.)*
 
 ### Sebelum Menggunakan / Clone EFI Ini
-Jika kamu ingin memakai atau meng-clone EFI ini, pastikan untuk melakukan 2 hal berikut terlebih dahulu:
-1. **Buat SMBIOS sendiri** (generate nomor seri baru sebelum digunakan).
-2. **Buat USB Map sendiri** agar semua port USB di laptop kamu terbaca dengan optimal.
+1. **Pilih folder yang sesuai** (`tahoe/EFI` untuk macOS Tahoe 26.7+ atau `sequoia/EFI` untuk macOS Sequoia 15.8.3).
+2. **Buat SMBIOS sendiri** (generate nomor seri, MLB, ROM, dan SystemUUID baru sebelum digunakan).
+3. **Buat USB Map sendiri** agar semua port USB di laptop kamu terbaca dengan optimal.
 
 ### Pengaturan BIOS yang Disarankan (Dell Latitude 7420)
 | Menu | Pengaturan | Nilai |
@@ -71,92 +54,13 @@ Jika kamu ingin memakai atau meng-clone EFI ini, pastikan untuk melakukan 2 hal 
 | **Power** | Wake on LAN / WLAN | **Disabled** |
 | **Integrated Devices** | Audio, Camera, WLAN, Bluetooth | **Enabled** |
 
-### Mengaktifkan Mode Verbose & Debug
-Tampilan teks boot (*verbose*) dan pencatatan log debug OpenCore sengaja dimatikan di EFI ini agar proses menyala terlihat bersih. Jika mengalami kendala saat boot dan ingin menampilkan pesan error atau menyimpan log, ubah `EFI/OC/config.plist`:
-
-1. **Menampilkan teks proses boot (Verbose Mode):** tambahkan `-v` di `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
-   ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
-   ```
-2. **Menyimpan file log debug OpenCore ke partisi EFI:** ubah nilai berikut di bagian `Misc → Debug`:
-   ```text
-   AppleDebug : True
-   ApplePanic : True
-   Target     : 67
-   ```
-
-### Struktur Folder EFI
-```text
-EFI
-├── BOOT
-│   └── BOOTx64.efi
-└── OC
-    ├── ACPI
-    │   ├── SSDT-ALS0.aml
-    │   ├── SSDT-DEEPIDLE.aml
-    │   ├── SSDT-EC.aml
-    │   ├── SSDT-GPI0.aml
-    │   ├── SSDT-LID-PRW0.aml
-    │   ├── SSDT-MCHC.aml
-    │   ├── SSDT-PEPFWD.aml
-    │   ├── SSDT-PLUG.aml
-    │   ├── SSDT-PNLF.aml
-    │   ├── SSDT-RTCAWAC.aml
-    │   ├── SSDT-SBUS.aml
-    │   ├── SSDT-USB-Reset.aml
-    │   ├── SSDT-USBX.aml
-    │   └── SSDT-XOSI.aml
-    ├── Drivers
-    │   ├── HfsPlus.efi
-    │   ├── OpenCanopy.efi
-    │   ├── OpenRuntime.efi
-    │   └── ResetNvramEntry.efi
-    ├── Kexts (30 kext — lihat tabel di bawah)
-    ├── Resources
-    ├── OpenCore.efi
-    └── config.plist
-```
-
-### Daftar & Versi Kext
-| Kext | Versi |
-| --- | --- |
-| `AMFIAnchor.kext` | 0.1.2 |
-| `AMFIAnchorInjector.kext` | 1.0.0 |
-| `AppleALC.kext` | 1.9.8 |
-| `BTLEAdvFixup.kext` | 0.9.13 |
-| `BlueToolFixup.kext` | 2.7.3 |
-| `BrightnessKeys.kext` | 1.0.4 |
-| `CPUFriend.kext` | 1.3.0 |
-| `CPUFriendDataProvider.kext` | 1.0.1 |
-| `DeepIdleInputWake.kext` | 1.1.1 |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 |
-| `HoRNDIS.kext` | 9.2 |
-| `IntelBTPatcher.kext` | 2.5.0 |
-| `IntelBluetoothFirmware.kext` | 2.5.0 |
-| `Lilu.kext` | 1.7.2 |
-| `NVMeFix.kext` | 1.1.4 |
-| `RestrictEvents.kext` | 1.1.7 |
-| `S0ixStandby.kext` | 0.10.8 |
-| `SMCBatteryManager.kext` | 1.3.9 |
-| `SMCDellSensors.kext` | 1.3.9 |
-| `SMCLightSensor.kext` | 1.3.9 |
-| `SMCProcessor.kext` | 1.3.9 |
-| `SMCSuperIO.kext` | 1.3.9 |
-| `Sinetek-rtsx.kext` | 9.0.0 |
-| `USBMap.kext` | 1.0 |
-| `VirtualSMC.kext` | 1.3.9 |
-| `VoodooI2C.kext` | 2.9.1 |
-| `VoodooI2CHID.kext` | 1.0 |
-| `VoodooPS2Controller.kext` | 2.3.8 |
-| `WhateverXe.kext` | 0.9.0 |
-| `XHCI-unsupported.kext` | 0.9.2 |
-
 ### Terima Kasih
 Terima kasih kepada seluruh pengembang dan komunitas Hackintosh yang memungkinkan EFI ini berjalan:
 - [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, dan kext penting lainnya
 - [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
 - [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
 - [labrouss](https://github.com/labrouss/S0ixStandby) — S0ixStandby & DeepIdleInputWake
+- [laobamac](https://github.com/laobamac/SimpleHDA) — SimpleHDA
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & seluruh pengembang kext lainnya
 
