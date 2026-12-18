@@ -21,7 +21,7 @@ EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420
 - Display & graphics acceleration (Intel Iris Xe)
 - Wi-Fi & Bluetooth
 - Built-in speakers & microphone
-- Keyboard, touchpad, and brightness keys
+- Keyboard, touchpad, and brightness keys (`VoodooPS2Keyboard` disables scancode `0x46` / `Fn+S` Scroll Lock via `Custom PS2 Map` so it no longer triggers brightness down while dedicated brightness keys stay handled by `BrightnessKeys.kext`)
 - Battery indicator & power management
 - Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3`, native lid auto-wake via `SSDT-LID-PRW0.aml`, and keyboard wake via `DeepIdleInputWake 1.1.1`)
 - USB ports

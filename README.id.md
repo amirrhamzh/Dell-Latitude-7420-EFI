@@ -21,7 +21,7 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 - Layar & tampilan grafis (Intel Iris Xe)
 - Wi-Fi & Bluetooth
 - Speaker & mikrofon bawaan
-- Keyboard, touchpad, dan tombol kecerahan layar
+- Keyboard, touchpad, dan tombol kecerahan layar (`VoodooPS2Keyboard` menonaktifkan scancode `0x46` / `Fn+S` Scroll Lock lewat `Custom PS2 Map` agar tidak lagi menurunkan kecerahan, sementara tombol kecerahan asli tetap ditangani `BrightnessKeys.kext`)
 - Indikator baterai & manajemen daya
 - Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3`, lid auto-wake native via `SSDT-LID-PRW0.aml`, dan bangun lewat keyboard via `DeepIdleInputWake 1.1.1`)
 - Port USB
