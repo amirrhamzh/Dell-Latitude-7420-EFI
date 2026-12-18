@@ -4,7 +4,7 @@
 
 ![About This Mac](assets/Screenshot-01.png)
 
-Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 7420**.
+Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 7420**. *(Untuk macOS Tahoe 26.7+, gunakan branch `tahoe`.)*
 
 ### Spesifikasi Laptop
 | Komponen | Detail |
@@ -23,10 +23,11 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 - Speaker & mikrofon bawaan
 - Keyboard, touchpad, dan tombol kecerahan layar
 - Indikator baterai & manajemen daya
+- Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3`, lid auto-wake native via `SSDT-LID-PRW0.aml`, dan bangun lewat keyboard via `DeepIdleInputWake 1.1.1`)
 - Port USB
 
 ### Kekurangan & Belum Dicoba
-- **Sleep / Wake (S0ix Deep Idle — Eksperimental):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) + `DeepIdleInputWake` (firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy). Cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
+- **Sleep / Wake (S0ix Deep Idle):** Dikonfigurasi menggunakan [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (lid auto-wake native `LID0` lewat EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), dan `DeepIdleInputWake` (bangun lewat keyboard) — firmware Dell Latitude 7420 hanya mendukung Modern Standby / S0ix, bukan S3 legacy. `-s0ixd3` menempatkan perangkat PCI tanpa driver (termasuk SD Card Reader Realtek yang dinonaktifkan) ke D3hot agar paket CPU mencapai `PC10` tanpa perlu mematikan SD Reader di BIOS (aman untuk dual-boot Windows). Selalu cabut monitor eksternal sebelum masuk mode tidur. Lihat pengaturan & alternatif di bawah.
 - **Layanan Apple (iCloud, Handoff, AirDrop, iMessage, FaceTime, dll.):** Belum dicoba karena tidak memiliki akun Apple.
 - **Pembaca Kartu SD (SD Card Reader):** Belum dicoba.
 - **Grafis ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
@@ -43,9 +44,9 @@ Folder EFI untuk menjalankan **macOS Sequoia 15.8.3** di laptop **Dell Latitude 
 ### Pengaturan Sleep / Wake (S0ix Deep Idle) & Alternatif
 Untuk memakai mode tidur S0ix Deep Idle bersama `S0ixStandby`, jalankan perintah berikut di **Terminal** (mengaktifkan kembali sleep sambil mematikan hibernasi/standby/powernap):
 ```bash
-sudo pmset -a disablesleep 0 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
+sudo pmset -a disablesleep 0 lidwake 1 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
 ```
-Setelah restart, pastikan Deep Idle aktif (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` harus menampilkan `IOPMDeepIdleSupported = Yes`). Disarankan juga memasang `S0ixStandby-0.10.8.pkg` dari [Rilis S0ixStandby](https://github.com/labrouss/S0ixStandby/releases) untuk mengecek kedalaman sleep (`PC10` / `SLP_S0`) dan membuat tabel wake Dell `PRW0` (`wake-ssdt-gen.sh`) bila diperlukan.
+Setelah restart, pastikan Deep Idle dan lid auto-wake native aktif (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` menampilkan `IOPMDeepIdleSupported = Yes`, dan `ioreg -p IOACPIPlane -r -n LID0 -lw0 | grep acpi-wake` menampilkan `acpi-wake-s0-gpe = 110` dari `SSDT-LID-PRW0.aml` yang sudah disertakan). Opsional: pasang `S0ixStandby-0.10.8.pkg` dari [Rilis S0ixStandby](https://github.com/labrouss/S0ixStandby/releases) untuk memantau kedalaman sleep (`PC10` / `CC7`).
 
 Jika masih mengalami freeze atau layar hitam saat bangun, gunakan alternatif menonaktifkan mode tidur sistem sehingga hanya layar saja yang mati saat idle:
 ```bash
@@ -75,7 +76,7 @@ Tampilan teks boot (*verbose*) dan pencatatan log debug OpenCore sengaja dimatik
 
 1. **Menampilkan teks proses boot (Verbose Mode):** tambahkan `-v` di `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
    ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
+   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
    ```
 2. **Menyimpan file log debug OpenCore ke partisi EFI:** ubah nilai berikut di bagian `Misc → Debug`:
    ```text
@@ -95,6 +96,7 @@ EFI
     │   ├── SSDT-DEEPIDLE.aml
     │   ├── SSDT-EC.aml
     │   ├── SSDT-GPI0.aml
+    │   ├── SSDT-LID-PRW0.aml
     │   ├── SSDT-MCHC.aml
     │   ├── SSDT-PEPFWD.aml
     │   ├── SSDT-PLUG.aml
