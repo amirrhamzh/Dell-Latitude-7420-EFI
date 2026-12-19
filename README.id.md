@@ -6,7 +6,7 @@
 
 Konfigurasi EFI **OpenCore 1.0.8** untuk menjalankan macOS di laptop **Dell Latitude 7420** (Intel Generasi ke-11 Tiger Lake + Intel Iris Xe Graphics).
 
-Kedua versi macOS tersedia rapi dalam folder terpisah di branch `main`, dan paket ZIP siap pakai juga bisa langsung diunduh lewat halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest).
+Kedua versi macOS tersedia rapi dalam folder terpisah di branch `main`. Kamu bisa mengunduhnya lewat halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest) (`Source code (zip)`).
 
 ---
 
@@ -54,7 +54,7 @@ Tekan tombol **F2** saat laptop baru menyala untuk masuk menu BIOS, lalu sesuaik
 | **Integrated Devices** | Audio, Camera, WLAN, Bluetooth, SD Card | **Enabled** | SD Card boleh tetap **Enabled** untuk dual-boot Windows |
 
 ### 2. Unduh Folder EFI yang Sesuai
-- Buka halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest) dan unduh **`Dell-Latitude-7420-Tahoe-EFI.zip`** *(untuk macOS Tahoe 26.7+)* atau **`Dell-Latitude-7420-Sequoia-EFI.zip`** *(untuk macOS Sequoia 15.8.3)*, **atau** ambil folder `EFI` langsung dari [`tahoe/`](tahoe/) / [`sequoia/`](sequoia/).
+- Buka halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), unduh **`Source code (zip)`**, ekstrak, lalu ambil folder `EFI` di dalam **`tahoe/`** *(untuk macOS Tahoe 26.7+)* atau **`sequoia/`** *(untuk macOS Sequoia 15.8.3)*.
 
 ### 3. Buat Identitas Mac Sendiri (SMBIOS) — Wajib!
 File `config.plist` di repo publik memakai nomor seri contoh (`W00000000001`, dst.) demi privasi.

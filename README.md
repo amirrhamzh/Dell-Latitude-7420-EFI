@@ -6,7 +6,7 @@
 
 Ready-to-reference **OpenCore 1.0.8** EFI configurations for running macOS on a **Dell Latitude 7420** (11th Gen Intel Tiger Lake + Intel Iris Xe Graphics).
 
-Both macOS versions live neatly in separate folders on `main`, and ready-to-extract ZIP archives are also available on the [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest) page.
+Both macOS versions live neatly in separate folders on `main`. You can download them from the [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest) page (`Source code (zip)`).
 
 ---
 
@@ -54,7 +54,7 @@ Press **F2** while turning on the laptop to enter BIOS Setup, then apply these s
 | **Integrated Devices** | Audio, Camera, WLAN, Bluetooth, SD Card | **Enabled** | SD Card can stay **Enabled** for Windows dual-boot |
 
 ### 2. Download the Right EFI Folder
-- Go to [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest) and download **`Dell-Latitude-7420-Tahoe-EFI.zip`** *(for macOS Tahoe 26.7+)* or **`Dell-Latitude-7420-Sequoia-EFI.zip`** *(for macOS Sequoia 15.8.3)*, **or** copy the `EFI` folder from [`tahoe/`](tahoe/) / [`sequoia/`](sequoia/).
+- Go to [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), download **`Source code (zip)`**, extract it, and take the `EFI` folder from **`tahoe/`** *(for macOS Tahoe 26.7+)* or **`sequoia/`** *(for macOS Sequoia 15.8.3)*.
 
 ### 3. Generate Your Own Mac Identity (SMBIOS) — Important!
 The public `config.plist` uses dummy placeholder serial numbers (`W00000000001`, etc.) for privacy.
