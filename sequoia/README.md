@@ -1,95 +1,95 @@
-# Dell Latitude 7420 — macOS Sequoia EFI
+# Dell Latitude 7420 — macOS Sequoia 15.8.3 EFI
 
 [← Back to Overview](../README.md) | **English** | [Bahasa Indonesia](README.id.md)
 
 ![About This Mac](../assets/Screenshot-01.png)
 
-EFI configuration for running **macOS Sequoia 15.8.3** on a **Dell Latitude 7420** laptop. *(For macOS Tahoe 26.7+, see [`tahoe/`](../tahoe/README.md).)*
+OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.3** (Darwin 24.x) on a **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
+*(Looking for macOS Tahoe 26.7+? See [`tahoe/`](../tahoe/README.md).)*
 
-### Laptop Specifications
-| Component | Details |
-| --- | --- |
-| **Laptop** | Dell Latitude 7420 |
-| **Processor** | Intel Core i5-1145G7 (11th Gen, Tiger Lake) |
-| **Graphics** | Intel Iris Xe Graphics |
-| **Memory** | 16 GB LPDDR4X |
-| **Storage** | 256 GB Intel NVMe SSD |
-| **Operating System** | macOS Sequoia 15.8.3 |
-| **Bootloader** | OpenCore 1.0.8 |
+---
 
-### What Works
-- Display & graphics acceleration (Intel Iris Xe)
-- Wi-Fi & Bluetooth
-- Built-in speakers & microphone
-- Keyboard, touchpad, and brightness keys (`VoodooPS2Keyboard` disables scancode `0x46` / `Fn+S` Scroll Lock via `Custom PS2 Map` so it no longer triggers brightness down while dedicated brightness keys stay handled by `BrightnessKeys.kext`)
-- Battery indicator & power management
-- Sleep / Wake (S0ix Deep Idle via `S0ixStandby 0.10.8` + `-s0ixd3`, native lid auto-wake via `SSDT-LID-PRW0.aml`, and keyboard wake via `DeepIdleInputWake 1.1.1`)
-- USB ports
+## What Works Well Here
 
-### Limitations & Untested Features
-- **Sleep / Wake (S0ix Deep Idle):** Configured using [S0ixStandby](https://github.com/labrouss/S0ixStandby) (`-s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc`), `SSDT-LID-PRW0.aml` (native `LID0` auto-wake via EC GPE `0x6E`, `acpi-wake-s0-gpe = 110`), and `DeepIdleInputWake` (keyboard wake) — Dell Latitude 7420 firmware only supports Modern Standby / S0ix, not legacy S3. `-s0ixd3` puts driverless PCI devices (including the disabled Realtek SD card reader) into D3hot so the package reaches `PC10` without disabling the SD reader in BIOS (Windows dual-boot safe). Always unplug external displays before sleeping. See the setup & fallback section below.
-- **Apple Services (iCloud, Handoff, AirDrop, iMessage, FaceTime, etc.):** Not tested yet because I don't have an Apple account.
-- **SD Card Reader:** Not working — SD cards are not detected in macOS (`Sinetek-rtsx.kext` is disabled so S0ix Deep Idle reaches `PC10` without disabling the reader in BIOS; use an external USB card reader instead).
-- **Graphics ([WhateverXe](https://github.com/b00t0x/WhateverXe) — Intel Iris Xe):**
-  - Unplugging and reconnecting an external monitor via DisplayPort or USB-C can cause a black screen or system freeze.
-  - Some image-conversion actions may cause apps to crash.
-  - Heavy graphics workloads or playing multiple videos at once (including App Store video previews) can occasionally freeze the display.
-- **Wi-Fi & Wireless Apple Features ([ForbiddenItlwm](https://github.com/retropineaple/ForbiddenItlwm)):**
-  - **Sidecar & Universal Control over Wi-Fi** are not supported (Sidecar over USB still works).
-  - **Internet Sharing over Wi-Fi** is not supported (sharing over USB or Bluetooth still works).
-  - **Instant Hotspot & iPhone Mirroring** are not supported.
-  - **AirDrop** (untested here) may occasionally need a retry on the first attempt or transfer slower depending on local Wi-Fi channels.
-  - Tied closely to the specific macOS version — do **not** apply OCLP Wi-Fi patches on top of it.
+- **Intel Iris Xe Graphics:** Full hardware acceleration via `WhateverXe 0.8.7 (tgl-s0-csb)` *(compatible with `WhateverXe-Graphics-0.4.6.pkg`, including the Tiger Lake S0ix sleep hook that fixes AC sleep freezes)*.
+- **Ultra-Low-Power `S0i3.0` Sleep & Instant Wake:**
+  - Configured with the same `S0ixStandby 0.10.11 (rtsx-525a)` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` setup verified for **`S0i3.0` deep standby** (`PC10 = 99%`, `CC7 = 99%`).
+  - **Auto-wake when opening the lid** (`SSDT-LID-PRW0.aml`) and **wake from keyboard** (`DeepIdleInputWake 1.1.1`).
+  - **No freeze when sleeping on AC charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
+  - **Windows dual-boot safe:** You do **not** need to disable the Realtek SD Card Reader in BIOS — `-s0ixrtsxpm` powers down the RTS525A chip automatically in macOS.
+- **Native Audio:** Built-in speakers, mic, and headphone jack via `AppleALC 1.9.8` (`alcid=13`).
+- **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` (Sequoia builds).
+- **Battery & Thermal Tuning:** Includes the battery-tuned `CPUFriendDataProvider.kext` (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`) and removes `-btleadvnodupfilter` to cut idle BLE wakeups.
+- **Keyboard & Touchpad:** Smooth multitouch gestures, native brightness keys, and `Fn + S` (Scroll Lock) disabled so pressing it no longer dims your screen.
 
-### Sleep / Wake (S0ix Deep Idle) Setup & Fallback
-To use S0ix Deep Idle sleep with `S0ixStandby`, run the following in **Terminal** (this re-enables sleep while keeping hibernation/standby/powernap off):
+---
+
+## Step-by-Step Post-Install Checklist
+
+### Step 1: Install the Intel Iris Xe Graphics Package
+After reaching the macOS Sequoia desktop, install **`WhateverXe-Graphics-0.4.6.pkg`** and **restart** so full graphics acceleration is active.
+
+### Step 2: Enable Battery-Saving `S0i3.0` Sleep
+Open **Terminal**, run this command, then **Shut Down** and turn the laptop back on:
 ```bash
 sudo pmset -a disablesleep 0 lidwake 1 sleep 15 displaysleep 10 hibernatemode 0 standby 0 autopoweroff 0 powernap 0 proximitywake 0 tcpkeepalive 0
 ```
-After rebooting, verify Deep Idle and native lid wake are active (`ioreg -rd1 -c IOPMrootDomain | grep DeepIdle` shows `IOPMDeepIdleSupported = Yes`, and `ioreg -p IOACPIPlane -r -n LID0 -lw0 | grep acpi-wake` shows `acpi-wake-s0-gpe = 110` from the bundled `SSDT-LID-PRW0.aml`). Optionally install `S0ixStandby-0.10.8.pkg` from [S0ixStandby Releases](https://github.com/labrouss/S0ixStandby/releases) to inspect sleep depth (`PC10` / `CC7`).
+- **Why Shut Down once?** It lets the Intel Sensor Hub (`ISH`) initialize cleanly so macOS reaches full **`S0i3.0`** sleep (~4 minutes after powering on, `S0ixStandby` automatically arms `S0i3.0` for all subsequent sleeps).
+- *(Optional)* Install the `S0ixStandby` menu bar app from [S0ixStandby Releases](https://github.com/labrouss/S0ixStandby/releases) to monitor `SLP_S0` / `S0i3.0` sleep status.
 
-If you encounter freezes or black screens on wake, disable system sleep as a fallback and let only the display turn off:
+---
+
+## Known Limitations (Good to Know)
+
+- **Built-in SD Card Reader (`Realtek RTS525A`):** Intentionally disabled in macOS so the laptop reaches ultra-low-power `S0i3.0` sleep while staying enabled in BIOS for Windows dual-boot. Use a USB card reader if needed.
+- **External Monitors (USB-C / DisplayPort):** Always unplug external monitors before sleeping; hot-plugging under `WhateverXe` can cause a black screen or freeze.
+- **Heavy Graphics / Video Previews:** Playing multiple videos simultaneously or certain image-conversion tasks can occasionally stall `WhateverXe`.
+- **Apple Wireless Continuity (`ForbiddenItlwm`):** Wireless Sidecar *(USB Sidecar works)*, Universal Control, Wi-Fi Internet Sharing *(USB/BT works)*, Instant Hotspot, and iPhone Mirroring are not supported. **Never** mix OCLP Wi-Fi patches with this EFI.
+- **Apple Services (iCloud, iMessage, FaceTime, AirDrop):** Not tested on this laptop — always generate a fresh unique SMBIOS (`MacBookPro16,2`) before signing in.
+
+---
+
+## Troubleshooting & Fallback Options
+
+<details>
+<summary><strong>Click to expand: Verify S0i3.0 sleep, disable sleep fallback, or turn on Verbose Boot / Debug Logs</strong></summary>
+
+### 1. Check That `S0i3.0` Sleep & Lid Auto-Wake Are Working
+Run these in **Terminal** after sleeping for ~2 minutes (at least 5 minutes after cold boot):
 ```bash
-sudo pmset -a disablesleep 1
-sudo pmset -a sleep 0 standby 0 hibernatemode 0 powernap 0 proximitywake 0 tcpkeepalive 0
-sudo pmset -a displaysleep 10
+ioreg -rd1 -c IOPMrootDomain | grep DeepIdle
+ioreg -p IOACPIPlane -r -n LID0 -lw0 | grep acpi-wake
+ioreg -rd1 -c S0ixStandby -w0 | grep -E 'RTS525A|ISH PCI|Last LPM|Last residency|Last halt C-state'
 ```
-*(You can change `10` to the number of minutes before the screen turns off. When not using the laptop for a long time, shut it down instead of closing the lid to sleep.)*
 
-### Before Using / Cloning This EFI
-If you plan to clone or use this EFI, please make sure to:
-1. **Generate your own SMBIOS** (create your own serial number before booting).
-2. **Create your own USB Map** so all USB ports on your laptop work properly.
+### 2. Fallback: Disable System Sleep (Display Sleep Only)
+```bash
+sudo pmset -a disablesleep 1 sleep 0 standby 0 hibernatemode 0 powernap 0 proximitywake 0 tcpkeepalive 0 displaysleep 10
+```
 
-### Recommended BIOS Settings (Dell Latitude 7420)
-| Section | Setting | Value |
-| --- | --- | --- |
-| **Boot Configuration** | Secure Boot | **Disabled** |
-| **Storage** | SATA/NVMe Operation | **AHCI/NVMe** *(not RAID On)* |
-| **Pre-Boot Behavior** | Fastboot | **Minimal** or **Thorough** |
-| **Security** | Intel SGX / Absolute | **Disabled** |
-| **Power** | Wake on LAN / WLAN | **Disabled** |
-| **Integrated Devices** | Audio, Camera, WLAN, Bluetooth | **Enabled** |
+### 3. Enable Verbose Boot (`-v`) & OpenCore Debug Logs
+Edit `EFI/OC/config.plist`:
+- **Show boot text:** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`.
+- **Save OpenCore logs to EFI:** under `Misc → Debug`, set `AppleDebug = True`, `ApplePanic = True`, and `Target = 67`.
 
-### Enabling Verbose & Debug Mode
-Verbose boot text and OpenCore debug logging are disabled in this EFI for a cleaner boot. If you run into boot issues and want to see error messages or save logs, edit `EFI/OC/config.plist`:
+</details>
 
-1. **Show boot text (Verbose Mode):** add `-v` to `NVRAM → Add → 7C436110-AB2A-4BBB-A880-FE41995C9F82 → boot-args`:
-   ```text
-   -v debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -btleadv -btleadvnodupfilter -s0ixd3 -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixacnortc -diwnotp
-   ```
-2. **Save OpenCore debug log to the EFI partition:** change these values under `Misc → Debug`:
-   ```text
-   AppleDebug : True
-   ApplePanic : True
-   Target     : 67
-   ```
+---
 
-### EFI Folder Structure
+## Technical Reference (Folder Structure, Boot-Args & Kext Versions)
+
+<details>
+<summary><strong>Click to expand: Full EFI structure, boot-args, and 30 kext versions</strong></summary>
+
+### Active `boot-args`
+```text
+debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
+```
+
+### EFI Layout
 ```text
 EFI
-├── BOOT
-│   └── BOOTx64.efi
+├── BOOT/BOOTx64.efi
 └── OC
     ├── ACPI
     │   ├── SSDT-ALS0.aml
@@ -106,62 +106,50 @@ EFI
     │   ├── SSDT-USB-Reset.aml
     │   ├── SSDT-USBX.aml
     │   └── SSDT-XOSI.aml
-    ├── Drivers
-    │   ├── HfsPlus.efi
-    │   ├── OpenCanopy.efi
-    │   ├── OpenRuntime.efi
-    │   └── ResetNvramEntry.efi
-    ├── Kexts (30 kexts — see table below)
+    ├── Drivers (HfsPlus, OpenCanopy, OpenRuntime, ResetNvramEntry)
+    ├── Kexts (30 kexts — table below)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
 ```
 
 ### Kext Versions
-| Kext | Version |
-| --- | --- |
-| `AMFIAnchor.kext` | 0.1.2 |
-| `AMFIAnchorInjector.kext` | 1.0.0 |
-| `AppleALC.kext` | 1.9.8 |
-| `BTLEAdvFixup.kext` | 0.9.13 |
-| `BlueToolFixup.kext` | 2.7.3 |
-| `BrightnessKeys.kext` | 1.0.4 |
-| `CPUFriend.kext` | 1.3.0 |
-| `CPUFriendDataProvider.kext` | 1.0.1 |
-| `DeepIdleInputWake.kext` | 1.1.1 |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 |
-| `HoRNDIS.kext` | 9.2 |
-| `IntelBTPatcher.kext` | 2.5.0 |
-| `IntelBluetoothFirmware.kext` | 2.5.0 |
-| `Lilu.kext` | 1.7.2 |
-| `NVMeFix.kext` | 1.1.4 |
-| `RestrictEvents.kext` | 1.1.7 |
-| `S0ixStandby.kext` | 0.10.8 |
-| `SMCBatteryManager.kext` | 1.3.9 |
-| `SMCDellSensors.kext` | 1.3.9 |
-| `SMCLightSensor.kext` | 1.3.9 |
-| `SMCProcessor.kext` | 1.3.9 |
-| `SMCSuperIO.kext` | 1.3.9 |
-| `Sinetek-rtsx.kext` | 9.0.0 |
-| `USBMap.kext` | 1.0 |
-| `VirtualSMC.kext` | 1.3.9 |
-| `VoodooI2C.kext` | 2.9.1 |
-| `VoodooI2CHID.kext` | 1.0 |
-| `VoodooPS2Controller.kext` | 2.3.8 |
-| `WhateverXe.kext` | 0.9.0 |
-| `XHCI-unsupported.kext` | 0.9.2 |
+| Kext | Version | Notes |
+| --- | --- | --- |
+| `AMFIAnchor.kext` | 0.1.2 | Graphics support |
+| `AMFIAnchorInjector.kext` | 1.0.0 | Graphics support |
+| `AppleALC.kext` | 1.9.8 | Native audio (`alcid=13`) |
+| `BTLEAdvFixup.kext` | 0.9.13 | Sequoia build (`24.2.0`–`24.99.99`) |
+| `BlueToolFixup.kext` | 2.7.3 | Bluetooth stack fix |
+| `BrightnessKeys.kext` | 1.0.4 | Native brightness keys |
+| `CPUFriend.kext` | 1.3.0 | CPU power management |
+| `CPUFriendDataProvider.kext` | 1.0.1 | Battery-tuned (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
+| `DeepIdleInputWake.kext` | 1.1.1 | Keyboard wake from Deep Idle |
+| `ForbiddenItlwm.kext` | 0.7.0-beta.4 | Sequoia build (`24.2.0`–`24.99.99`) |
+| `HoRNDIS.kext` | 9.2 | Disabled |
+| `IntelBTPatcher.kext` | 2.5.0 | Disabled |
+| `IntelBluetoothFirmware.kext` | 2.5.0 | Intel AX201 BT firmware |
+| `Lilu.kext` | 1.7.2 | Core patcher |
+| `NVMeFix.kext` | 1.1.4 | NVMe power management |
+| `RestrictEvents.kext` | 1.1.7 | Platform compatibility |
+| `S0ixStandby.kext` | 0.10.11 *(rtsx-525a)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
+| `SMCBatteryManager.kext` | 1.3.9 | Battery readout |
+| `SMCDellSensors.kext` | 1.3.9 | Disabled |
+| `SMCLightSensor.kext` | 1.3.9 | Ambient light sensor |
+| `SMCProcessor.kext` | 1.3.9 | CPU sensors |
+| `SMCSuperIO.kext` | 1.3.9 | Disabled |
+| `Sinetek-rtsx.kext` | 9.0.0 | Disabled (preserves `S0i3.0` sleep) |
+| `USBMap.kext` | 1.0 | USB port mapping |
+| `VirtualSMC.kext` | 1.3.9 | SMC emulator |
+| `VoodooI2C.kext` | 2.9.1 | I2C touchpad controller |
+| `VoodooI2CHID.kext` | 1.0 | Precision touchpad |
+| `VoodooPS2Controller.kext` | 2.3.8 | Keyboard (`Fn+S` Scroll Lock `46=0` fix) |
+| `WhateverXe.kext` | 0.8.7 *(tgl-s0-csb)* | Intel Iris Xe + `TGLS0SleepHookRouted` AC freeze fix |
+| `XHCI-unsupported.kext` | 0.9.2 | USB controller support |
 
-### Credits
-Thanks to all developers and the Hackintosh community who made this possible:
-- [Acidanthera](https://github.com/acidanthera) — OpenCore, Lilu, VirtualSMC, AppleALC, and other essential kexts
-- [b00t0x](https://github.com/b00t0x/WhateverXe) — WhateverXe
-- [retropineaple](https://github.com/retropineaple/ForbiddenItlwm) — ForbiddenItlwm
-- [labrouss](https://github.com/labrouss/S0ixStandby) — S0ixStandby & DeepIdleInputWake
-- [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
-- [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & all other kext authors
+</details>
 
-### Disclaimer (DWYOR)
-**Do With Your Own Risk.** This EFI is shared as-is for reference. Always back up your important data before making any changes to your system.
+---
 
-### License
-Licensed under the [MIT License](../LICENSE).
+## Disclaimer & License
+**DWYOR (Do With Your Own Risk).** Back up your data before applying any changes. Licensed under the [MIT License](../LICENSE).
