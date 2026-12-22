@@ -13,7 +13,7 @@ EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.3** (Darwin 24.x) 
 
 - **Grafis Intel Iris Xe:** Akselerasi penuh lewat `WhateverXe 0.8.7 (tgl-s0-csb)` *(kompatibel dengan `WhateverXe-Graphics-0.4.6.pkg`, sudah termasuk patch sleep Tiger Lake yang mengatasi freeze saat tidur sambil di-charge)*.
 - **Sleep Super Hemat Baterai (`S0i3.0`) & Bangun Instan:**
-  - Sudah disinkronkan dengan `S0ixStandby 0.10.11 (rtsx-525a)` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` untuk mode tidur hemat daya **`S0i3.0`** (`PC10 = 99%`, `CC7 = 99%`).
+  - Sudah disinkronkan dengan `S0ixStandby 0.10.15` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` untuk mode tidur hemat daya **`S0i3.0`** (`PC10 = 99%`, `CC7 = 99%`).
   - **Otomatis bangun saat layar dibuka** (`SSDT-LID-PRW0.aml`) dan bisa **dibangunkan lewat keyboard** (`DeepIdleInputWake 1.1.1`).
   - **Bebas freeze saat tidur sambil colok charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Aman untuk dual-boot Windows:** Tidak perlu mematikan SD Card Reader di BIOS — `-s0ixrtsxpm` otomatis menidurkan chip Realtek RTS525A saat di macOS sehingga tetap berfungsi normal di Windows.
@@ -132,7 +132,7 @@ EFI
 | `Lilu.kext` | 1.7.2 | Patcher inti |
 | `NVMeFix.kext` | 1.1.4 | Manajemen daya SSD NVMe |
 | `RestrictEvents.kext` | 1.1.7 | Kompatibilitas sistem |
-| `S0ixStandby.kext` | 0.10.11 *(rtsx-525a)* | Modern Standby `S0i3.0` + fix RTS525A BAR1 |
+| `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + fix RTS525A BAR1 |
 | `SMCBatteryManager.kext` | 1.3.9 | Pembacaan baterai |
 | `SMCDellSensors.kext` | 1.3.9 | Nonaktif |
 | `SMCLightSensor.kext` | 1.3.9 | Sensor cahaya |

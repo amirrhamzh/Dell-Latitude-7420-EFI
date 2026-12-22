@@ -1042,7 +1042,7 @@
 				<key>BundlePath</key>
 				<string>S0ixStandby.kext</string>
 				<key>Comment</key>
-				<string>V0.10.11 (rtsx-525a)</string>
+				<string>V0.10.15</string>
 				<key>Enabled</key>
 				<false/>
 				<key>ExecutablePath</key>

@@ -13,7 +13,7 @@ OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.3** (Darwin 24.x) on a *
 
 - **Intel Iris Xe Graphics:** Full hardware acceleration via `WhateverXe 0.8.7 (tgl-s0-csb)` *(compatible with `WhateverXe-Graphics-0.4.6.pkg`, including the Tiger Lake S0ix sleep hook that fixes AC sleep freezes)*.
 - **Ultra-Low-Power `S0i3.0` Sleep & Instant Wake:**
-  - Configured with the same `S0ixStandby 0.10.11 (rtsx-525a)` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` setup verified for **`S0i3.0` deep standby** (`PC10 = 99%`, `CC7 = 99%`).
+  - Configured with the same `S0ixStandby 0.10.15` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` setup verified for **`S0i3.0` deep standby** (`PC10 = 99%`, `CC7 = 99%`).
   - **Auto-wake when opening the lid** (`SSDT-LID-PRW0.aml`) and **wake from keyboard** (`DeepIdleInputWake 1.1.1`).
   - **No freeze when sleeping on AC charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Windows dual-boot safe:** You do **not** need to disable the Realtek SD Card Reader in BIOS — `-s0ixrtsxpm` powers down the RTS525A chip automatically in macOS.
@@ -132,7 +132,7 @@ EFI
 | `Lilu.kext` | 1.7.2 | Core patcher |
 | `NVMeFix.kext` | 1.1.4 | NVMe power management |
 | `RestrictEvents.kext` | 1.1.7 | Platform compatibility |
-| `S0ixStandby.kext` | 0.10.11 *(rtsx-525a)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
+| `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
 | `SMCBatteryManager.kext` | 1.3.9 | Battery readout |
 | `SMCDellSensors.kext` | 1.3.9 | Disabled |
 | `SMCLightSensor.kext` | 1.3.9 | Ambient light sensor |
