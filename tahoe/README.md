@@ -16,7 +16,7 @@ OpenCore **1.0.8** EFI for running **macOS Tahoe 26.7+** *(tested on `26.7.4`)* 
   - **No freeze when sleeping on AC power** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Windows dual-boot safe:** You do **not** have to disable the Realtek SD Card Reader in BIOS — `-s0ixrtsxpm` powers down the RTS525A chip automatically in macOS.
 - **Native Audio Without Root Patches:** Speakers, mic, and headphone jack work out of the box via `SimpleHDA 1.0.3` *(Apple removed `AppleHDA` in Tahoe; `SimpleHDA` restores native audio cleanly through OpenCore)*.
-- **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` (Tahoe builds).
+- **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (Tahoe builds).
 - **Battery & Thermal Tuning:** `CPUFriendDataProvider.kext` tuned for quiet, battery-friendly idle (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`).
 - **Keyboard & Touchpad:** Full multitouch gestures, working brightness keys, and `Fn + S` (Scroll Lock) disabled so pressing it no longer dims your screen.
 
@@ -144,13 +144,13 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 | Tahoe graphics support |
 | `AMFIAnchorInjector.kext` | 1.0.0 | Tahoe graphics support |
 | `AppleALC.kext` | 1.9.8 | Disabled (replaced by `SimpleHDA`) |
-| `BTLEAdvFixup.kext` | 0.9.13 | Tahoe build (`25.0.0`–`25.99.99`) |
+| `BTLEAdvFixup.kext` | 0.9.15 | Tahoe build (`25.0.0`–`25.99.99`) |
 | `BlueToolFixup.kext` | 2.7.3 | Bluetooth stack fix |
 | `BrightnessKeys.kext` | 1.0.4 | Native brightness keys |
 | `CPUFriend.kext` | 1.3.0 | CPU power management |
 | `CPUFriendDataProvider.kext` | 1.0.1 | Battery-tuned (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Keyboard wake from Deep Idle |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 | Tahoe build (`25.0.0`–`25.99.99`) |
+| `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Tahoe build (`25.0.0`–`25.99.99`) |
 | `HoRNDIS.kext` | 9.2 | Disabled |
 | `IntelBTPatcher.kext` | 2.5.0 | Disabled |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Intel AX201 BT firmware |

@@ -18,7 +18,7 @@ OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.3** (Darwin 24.x) on a *
   - **No freeze when sleeping on AC charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Windows dual-boot safe:** You do **not** need to disable the Realtek SD Card Reader in BIOS — `-s0ixrtsxpm` powers down the RTS525A chip automatically in macOS.
 - **Native Audio:** Built-in speakers, mic, and headphone jack via `AppleALC 1.9.8` (`alcid=13`).
-- **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` (Sequoia builds).
+- **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (Sequoia builds).
 - **Battery & Thermal Tuning:** Includes the battery-tuned `CPUFriendDataProvider.kext` (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`) and removes `-btleadvnodupfilter` to cut idle BLE wakeups.
 - **Keyboard & Touchpad:** Smooth multitouch gestures, native brightness keys, and `Fn + S` (Scroll Lock) disabled so pressing it no longer dims your screen.
 
@@ -119,13 +119,13 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 | Graphics support |
 | `AMFIAnchorInjector.kext` | 1.0.0 | Graphics support |
 | `AppleALC.kext` | 1.9.8 | Native audio (`alcid=13`) |
-| `BTLEAdvFixup.kext` | 0.9.13 | Sequoia build (`24.2.0`–`24.99.99`) |
+| `BTLEAdvFixup.kext` | 0.9.15 | Sequoia build (`24.2.0`–`24.99.99`) |
 | `BlueToolFixup.kext` | 2.7.3 | Bluetooth stack fix |
 | `BrightnessKeys.kext` | 1.0.4 | Native brightness keys |
 | `CPUFriend.kext` | 1.3.0 | CPU power management |
 | `CPUFriendDataProvider.kext` | 1.0.1 | Battery-tuned (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Keyboard wake from Deep Idle |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 | Sequoia build (`24.2.0`–`24.99.99`) |
+| `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Sequoia build (`24.2.0`–`24.99.99`) |
 | `HoRNDIS.kext` | 9.2 | Disabled |
 | `IntelBTPatcher.kext` | 2.5.0 | Disabled |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Intel AX201 BT firmware |

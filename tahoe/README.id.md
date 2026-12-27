@@ -16,7 +16,7 @@ EFI **OpenCore 1.0.8** untuk menjalankan **macOS Tahoe 26.7+** *(teruji di `26.7
   - **Bebas freeze saat tidur sambil colok charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Aman untuk dual-boot Windows:** Tidak perlu mematikan SD Card Reader di BIOS — `-s0ixrtsxpm` otomatis menidurkan chip Realtek RTS525A saat di macOS sehingga tetap aktif normal di Windows.
 - **Suara Native Tanpa Root-Patch:** Speaker, mikrofon, dan jack audio langsung jalan lewat `SimpleHDA 1.0.3` *(Apple menghapus `AppleHDA` di Tahoe; `SimpleHDA` mengembalikannya dengan bersih lewat OpenCore)*.
-- **Wi-Fi & Bluetooth:** Intel AX201 lewat `ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` (build Tahoe).
+- **Wi-Fi & Bluetooth:** Intel AX201 lewat `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (build Tahoe).
 - **Optimasi Baterai & Suhu:** `CPUFriendDataProvider.kext` sudah dituning agar irit daya dan adem (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`).
 - **Keyboard & Touchpad:** Gestur mulus, tombol kecerahan layar normal, dan tombol `Fn + S` (Scroll Lock) sudah diperbaiki agar tidak lagi menurunkan kecerahan layar.
 
@@ -144,13 +144,13 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 | Dukungan grafis Tahoe |
 | `AMFIAnchorInjector.kext` | 1.0.0 | Dukungan grafis Tahoe |
 | `AppleALC.kext` | 1.9.8 | Nonaktif (digantikan `SimpleHDA`) |
-| `BTLEAdvFixup.kext` | 0.9.13 | Build Tahoe (`25.0.0`–`25.99.99`) |
+| `BTLEAdvFixup.kext` | 0.9.15 | Build Tahoe (`25.0.0`–`25.99.99`) |
 | `BlueToolFixup.kext` | 2.7.3 | Perbaikan Bluetooth |
 | `BrightnessKeys.kext` | 1.0.4 | Tombol kecerahan layar |
 | `CPUFriend.kext` | 1.3.0 | Manajemen daya prosesor |
 | `CPUFriendDataProvider.kext` | 1.0.1 | Profil irit baterai (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Bangun sleep lewat keyboard |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 | Build Tahoe (`25.0.0`–`25.99.99`) |
+| `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Build Tahoe (`25.0.0`–`25.99.99`) |
 | `HoRNDIS.kext` | 9.2 | Nonaktif |
 | `IntelBTPatcher.kext` | 2.5.0 | Nonaktif |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Firmware Bluetooth Intel AX201 |

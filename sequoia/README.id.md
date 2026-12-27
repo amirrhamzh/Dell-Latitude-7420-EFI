@@ -18,7 +18,7 @@ EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.3** (Darwin 24.x) 
   - **Bebas freeze saat tidur sambil colok charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Aman untuk dual-boot Windows:** Tidak perlu mematikan SD Card Reader di BIOS — `-s0ixrtsxpm` otomatis menidurkan chip Realtek RTS525A saat di macOS sehingga tetap berfungsi normal di Windows.
 - **Suara Native:** Speaker, mikrofon, dan jack audio berjalan normal lewat `AppleALC 1.9.8` (`alcid=13`).
-- **Wi-Fi & Bluetooth:** Intel AX201 lewat `ForbiddenItlwm 0.7.0-beta.4` & `BTLEAdvFixup 0.9.13` (build Sequoia).
+- **Wi-Fi & Bluetooth:** Intel AX201 lewat `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (build Sequoia).
 - **Optimasi Baterai & Suhu:** Sudah memakai profil hemat baterai `CPUFriendDataProvider.kext` (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`) dan menghapus `-btleadvnodupfilter` untuk mengurangi wakeup BLE saat idle.
 - **Keyboard & Touchpad:** Gestur mulus, tombol kecerahan normal, dan tombol `Fn + S` (Scroll Lock) sudah diperbaiki agar tidak lagi menurunkan kecerahan layar.
 
@@ -119,13 +119,13 @@ EFI
 | `AMFIAnchor.kext` | 0.1.2 | Dukungan grafis |
 | `AMFIAnchorInjector.kext` | 1.0.0 | Dukungan grafis |
 | `AppleALC.kext` | 1.9.8 | Audio native (`alcid=13`) |
-| `BTLEAdvFixup.kext` | 0.9.13 | Build Sequoia (`24.2.0`–`24.99.99`) |
+| `BTLEAdvFixup.kext` | 0.9.15 | Build Sequoia (`24.2.0`–`24.99.99`) |
 | `BlueToolFixup.kext` | 2.7.3 | Perbaikan Bluetooth |
 | `BrightnessKeys.kext` | 1.0.4 | Tombol kecerahan layar |
 | `CPUFriend.kext` | 1.3.0 | Manajemen daya prosesor |
 | `CPUFriendDataProvider.kext` | 1.0.1 | Profil irit baterai (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Bangun sleep lewat keyboard |
-| `ForbiddenItlwm.kext` | 0.7.0-beta.4 | Build Sequoia (`24.2.0`–`24.99.99`) |
+| `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Build Sequoia (`24.2.0`–`24.99.99`) |
 | `HoRNDIS.kext` | 9.2 | Nonaktif |
 | `IntelBTPatcher.kext` | 2.5.0 | Nonaktif |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Firmware Bluetooth Intel AX201 |
