@@ -1,10 +1,10 @@
-# Dell Latitude 7420 — macOS Sequoia 15.8.3 EFI
+# Dell Latitude 7420 — macOS Sequoia 15.8.5 EFI
 
 [← Back to Overview](../README.md) | **English** | [Bahasa Indonesia](README.id.md)
 
 ![About This Mac](../assets/Screenshot-01.png)
 
-OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.3** (Darwin 24.x) on a **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
+OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.x** *(tested on 15.8.5, Darwin 24.6.0)* on a **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
 *(Looking for macOS Tahoe 26.7+? See [`tahoe/`](../tahoe/README.md).)*
 
 ---
@@ -21,6 +21,7 @@ OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.3** (Darwin 24.x) on a *
 - **Wi-Fi & Bluetooth:** Intel AX201 via `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (Sequoia builds).
 - **Battery & Thermal Tuning:** Includes the battery-tuned `CPUFriendDataProvider.kext` (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`) and removes `-btleadvnodupfilter` to cut idle BLE wakeups.
 - **Keyboard & Touchpad:** Smooth multitouch gestures, native brightness keys, and `Fn + S` (Scroll Lock) disabled so pressing it no longer dims your screen.
+- **Fingerprint Reader (ControlVault 3):** Internal USB port `HS08` (`Broadcom 58200`, `0a5c:5843`) is enabled in `USBMap.kext` and verified working with [amirrhamzh/controlvault3-fingerprint](https://github.com/amirrhamzh/controlvault3-fingerprint) (enrollment, screen unlock, and sleep/wake sync — no impact on `S0i3.0` deep standby).
 
 ---
 
@@ -79,11 +80,11 @@ Edit `EFI/OC/config.plist`:
 ## Technical Reference (Folder Structure, Boot-Args & Kext Versions)
 
 <details>
-<summary><strong>Click to expand: Full EFI structure, boot-args, and 30 kext versions</strong></summary>
+<summary><strong>Click to expand: Full EFI structure, boot-args, and 25 kext versions</strong></summary>
 
 ### Active `boot-args`
 ```text
-debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
+debug=0x100 keepsyms=1 -vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
 ```
 
 ### EFI Layout
@@ -103,11 +104,10 @@ EFI
     │   ├── SSDT-PNLF.aml
     │   ├── SSDT-RTCAWAC.aml
     │   ├── SSDT-SBUS.aml
-    │   ├── SSDT-USB-Reset.aml
     │   ├── SSDT-USBX.aml
     │   └── SSDT-XOSI.aml
     ├── Drivers (HfsPlus, OpenCanopy, OpenRuntime, ResetNvramEntry)
-    ├── Kexts (30 kexts — table below)
+    ├── Kexts (25 kexts — table below)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
@@ -126,20 +126,15 @@ EFI
 | `CPUFriendDataProvider.kext` | 1.0.1 | Battery-tuned (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Keyboard wake from Deep Idle |
 | `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Sequoia build (`24.2.0`–`24.99.99`) |
-| `HoRNDIS.kext` | 9.2 | Disabled |
-| `IntelBTPatcher.kext` | 2.5.0 | Disabled |
+| `HoRNDIS.kext` | 9.2 | Android USB tethering |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Intel AX201 BT firmware |
 | `Lilu.kext` | 1.7.2 | Core patcher |
 | `NVMeFix.kext` | 1.1.4 | NVMe power management |
 | `RestrictEvents.kext` | 1.1.7 | Platform compatibility |
 | `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
 | `SMCBatteryManager.kext` | 1.3.9 | Battery readout |
-| `SMCDellSensors.kext` | 1.3.9 | Disabled |
-| `SMCLightSensor.kext` | 1.3.9 | Ambient light sensor |
 | `SMCProcessor.kext` | 1.3.9 | CPU sensors |
-| `SMCSuperIO.kext` | 1.3.9 | Disabled |
-| `Sinetek-rtsx.kext` | 9.0.0 | Disabled (preserves `S0i3.0` sleep) |
-| `USBMap.kext` | 1.0 | USB port mapping |
+| `USBMap.kext` | 1.0 | USB port mapping (incl. `HS08` ControlVault 3) |
 | `VirtualSMC.kext` | 1.3.9 | SMC emulator |
 | `VoodooI2C.kext` | 2.9.1 | I2C touchpad controller |
 | `VoodooI2CHID.kext` | 1.0 | Precision touchpad |

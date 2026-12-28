@@ -1,10 +1,10 @@
-# Dell Latitude 7420 — macOS Sequoia 15.8.3 EFI
+# Dell Latitude 7420 — macOS Sequoia 15.8.5 EFI
 
 [← Kembali ke Ringkasan](../README.id.md) | [English](README.md) | **Bahasa Indonesia**
 
 ![About This Mac](../assets/Screenshot-01.png)
 
-EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.3** (Darwin 24.x) di laptop **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
+EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.x** *(teruji di 15.8.5, Darwin 24.6.0)* di laptop **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
 *(Mencari versi macOS Tahoe 26.7+? Lihat [`tahoe/`](../tahoe/README.id.md).)*
 
 ---
@@ -21,6 +21,7 @@ EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.3** (Darwin 24.x) 
 - **Wi-Fi & Bluetooth:** Intel AX201 lewat `ForbiddenItlwm 0.8.0-alpha.2` & `BTLEAdvFixup 0.9.15` (build Sequoia).
 - **Optimasi Baterai & Suhu:** Sudah memakai profil hemat baterai `CPUFriendDataProvider.kext` (`LFM = 400 MHz`, `CPUFloor = 600 MHz`, `EPP = 0xA0`) dan menghapus `-btleadvnodupfilter` untuk mengurangi wakeup BLE saat idle.
 - **Keyboard & Touchpad:** Gestur mulus, tombol kecerahan normal, dan tombol `Fn + S` (Scroll Lock) sudah diperbaiki agar tidak lagi menurunkan kecerahan layar.
+- **Sensor Sidik Jari (ControlVault 3):** Port USB internal `HS08` (`Broadcom 58200`, `0a5c:5843`) sudah aktif di `USBMap.kext` dan teruji berjalan dengan [amirrhamzh/controlvault3-fingerprint](https://github.com/amirrhamzh/controlvault3-fingerprint) (enroll, unlock layar, dan sinkronisasi sleep/wake — tanpa mengganggu sleep `S0i3.0`).
 
 ---
 
@@ -79,11 +80,11 @@ Edit `EFI/OC/config.plist`:
 ## Referensi Teknis (Struktur EFI, Boot-Args & Daftar Kext)
 
 <details>
-<summary><strong>Klik untuk buka: Daftar lengkap boot-args, struktur folder EFI, dan 30 versi kext</strong></summary>
+<summary><strong>Klik untuk buka: Daftar lengkap boot-args, struktur folder EFI, dan 25 versi kext</strong></summary>
 
 ### `boot-args` Aktif
 ```text
-debug=0x100 keepsyms=1 -vi2c-force-polling -ibtcompatbeta -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
+debug=0x100 keepsyms=1 -vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
 ```
 
 ### Struktur Folder EFI
@@ -103,11 +104,10 @@ EFI
     │   ├── SSDT-PNLF.aml
     │   ├── SSDT-RTCAWAC.aml
     │   ├── SSDT-SBUS.aml
-    │   ├── SSDT-USB-Reset.aml
     │   ├── SSDT-USBX.aml
     │   └── SSDT-XOSI.aml
     ├── Drivers (HfsPlus, OpenCanopy, OpenRuntime, ResetNvramEntry)
-    ├── Kexts (30 kext — lihat tabel di bawah)
+    ├── Kexts (25 kext — lihat tabel di bawah)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
@@ -126,20 +126,15 @@ EFI
 | `CPUFriendDataProvider.kext` | 1.0.1 | Profil irit baterai (`LFM 400`, `Floor 600`, `EPP 0xA0`) |
 | `DeepIdleInputWake.kext` | 1.1.1 | Bangun sleep lewat keyboard |
 | `ForbiddenItlwm.kext` | 0.8.0-alpha.2 | Build Sequoia (`24.2.0`–`24.99.99`) |
-| `HoRNDIS.kext` | 9.2 | Nonaktif |
-| `IntelBTPatcher.kext` | 2.5.0 | Nonaktif |
+| `HoRNDIS.kext` | 9.2 | USB tethering Android |
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Firmware Bluetooth Intel AX201 |
 | `Lilu.kext` | 1.7.2 | Patcher inti |
 | `NVMeFix.kext` | 1.1.4 | Manajemen daya SSD NVMe |
 | `RestrictEvents.kext` | 1.1.7 | Kompatibilitas sistem |
 | `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + fix RTS525A BAR1 |
 | `SMCBatteryManager.kext` | 1.3.9 | Pembacaan baterai |
-| `SMCDellSensors.kext` | 1.3.9 | Nonaktif |
-| `SMCLightSensor.kext` | 1.3.9 | Sensor cahaya |
 | `SMCProcessor.kext` | 1.3.9 | Sensor suhu CPU |
-| `SMCSuperIO.kext` | 1.3.9 | Nonaktif |
-| `Sinetek-rtsx.kext` | 9.0.0 | Nonaktif (menjaga sleep `S0i3.0`) |
-| `USBMap.kext` | 1.0 | Pemetaan port USB |
+| `USBMap.kext` | 1.0 | Pemetaan port USB (termasuk `HS08` ControlVault 3) |
 | `VirtualSMC.kext` | 1.3.9 | Emulator SMC |
 | `VoodooI2C.kext` | 2.9.1 | Kontroler touchpad I2C |
 | `VoodooI2CHID.kext` | 1.0 | Touchpad presisi |

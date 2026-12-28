@@ -15,7 +15,7 @@ Both macOS versions live neatly in separate folders on `main`. You can download 
 | macOS Version | Folder | Status | Best For |
 | --- | --- | --- | --- |
 | **macOS Tahoe 26.7+** *(tested on 26.7.4)* | [`tahoe/`](tahoe/README.md) | **Latest (Recommended)** | Latest macOS with native audio (`SimpleHDA`), full `S0i3.0` deep sleep (~97%), AC sleep freeze fix, and an upgrade-safe config |
-| **macOS Sequoia 15.8.3** | [`sequoia/`](sequoia/README.md) | **Stable** | Users staying on macOS 15 with `AppleALC` audio and all the same `S0i3.0` sleep, battery, and AC sleep freeze fixes |
+| **macOS Sequoia 15.8.5** *(15.8.x)* | [`sequoia/`](sequoia/README.md) | **Stable** | Users staying on macOS 15 with `AppleALC` audio, ControlVault 3 fingerprint support, and all the same `S0i3.0` sleep, battery, and AC sleep freeze fixes |
 
 > Click into [`tahoe/README.md`](tahoe/README.md) or [`sequoia/README.md`](sequoia/README.md) for the step-by-step post-install guide and full technical details.
 
@@ -31,7 +31,8 @@ Both macOS versions live neatly in separate folders on `main`. You can download 
 | **Keyboard, Touchpad & Brightness Keys** | ✅ Working | Smooth gestures, native brightness keys, and `Fn + S` Scroll Lock fixed so it won't dim the screen. |
 | **Sleep / Wake & Battery Life** | ✅ Working | True Modern Standby **`S0i3.0` deep sleep (~97% of `SLP_S0`)** with **automatic wake when opening the lid**, keyboard wake, and **no freeze when sleeping on AC charger**. |
 | **Windows Dual-Boot** | ✅ Working | **You do NOT need to disable the SD Card Reader in BIOS** — `S0ixStandby` powers it down automatically in macOS while keeping it working in Windows. |
-| **USB Ports** | ✅ Working | Custom USB port map included (recommended to re-map if your port layout differs). |
+| **USB Ports** | ✅ Working | Custom USB port map included (with internal `HS08` enabled for Dell ControlVault 3 fingerprint; re-map if your port layout differs). |
+| **Fingerprint Reader (ControlVault 3)** | ✅ Working *(Sequoia)* | Broadcom 58200 (`0a5c:5843`) on `HS08` works in user-space via [amirrhamzh/controlvault3-fingerprint](https://github.com/amirrhamzh/controlvault3-fingerprint) (enroll, screen unlock, and sleep/wake sync — no impact on `S0i3.0` sleep). |
 | **Built-in SD Card Reader (in macOS)** | ❌ Not working | Intentionally disabled in macOS so the laptop reaches ultra-low-power `S0i3.0` sleep without turning it off in BIOS. Use a USB card reader if needed. |
 | **Apple Services (iCloud, iMessage, etc.)** | ⚠️ Untested | Not tested on this machine; generate your own unique SMBIOS before signing in. |
 
@@ -54,7 +55,7 @@ Press **F2** while turning on the laptop to enter BIOS Setup, then apply these s
 | **Integrated Devices** | Audio, Camera, WLAN, Bluetooth, SD Card | **Enabled** | SD Card can stay **Enabled** for Windows dual-boot |
 
 ### 2. Download the Right EFI Folder
-- Go to [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), download **`Source code (zip)`**, extract it, and take the `EFI` folder from **`tahoe/`** *(for macOS Tahoe 26.7+)* or **`sequoia/`** *(for macOS Sequoia 15.8.3)*.
+- Go to [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), download **`Source code (zip)`**, extract it, and take the `EFI` folder from **`tahoe/`** *(for macOS Tahoe 26.7+)* or **`sequoia/`** *(for macOS Sequoia 15.8.x)*.
 
 ### 3. Generate Your Own Mac Identity (SMBIOS) — Important!
 The public `config.plist` uses dummy placeholder serial numbers (`W00000000001`, etc.) for privacy.
@@ -91,7 +92,7 @@ The public `config.plist` uses dummy placeholder serial numbers (`W00000000001`,
 │   ├── EFI/
 │   ├── README.md
 │   └── README.id.md
-├── sequoia/        # macOS Sequoia 15.8.3 EFI & beginner/technical guides
+├── sequoia/        # macOS Sequoia 15.8.x EFI & beginner/technical guides
 │   ├── EFI/
 │   ├── README.md
 │   └── README.id.md
@@ -110,6 +111,7 @@ Huge thanks to the developers and Hackintosh community whose work makes Tiger La
 - [laobamac](https://github.com/laobamac/SimpleHDA) — SimpleHDA
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & all other kext authors
+- [Amossella](https://github.com/Amossella/controlvault3-fingerprint) & ETH-4711 — ControlVault 3 user-space fingerprint support (`0a5c:5843`)
 
 ## Disclaimer (DWYOR)
 **Do With Your Own Risk.** This EFI is shared as-is for educational and reference purposes. Always back up your important files before modifying your EFI partition or OS.

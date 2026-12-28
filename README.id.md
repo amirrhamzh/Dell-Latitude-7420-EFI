@@ -15,7 +15,7 @@ Kedua versi macOS tersedia rapi dalam folder terpisah di branch `main`. Kamu bis
 | Versi macOS | Folder | Status | Cocok Untuk |
 | --- | --- | --- | --- |
 | **macOS Tahoe 26.7+** *(teruji di 26.7.4)* | [`tahoe/`](tahoe/README.id.md) | **Terbaru (Disarankan)** | Pengguna macOS terbaru dengan audio native (`SimpleHDA`), sleep super hemat baterai **`S0i3.0` (~97%)**, bebas freeze saat tidur sambil di-charge, serta profil khusus upgrade |
-| **macOS Sequoia 15.8.3** | [`sequoia/`](sequoia/README.id.md) | **Stabil** | Pengguna macOS 15 dengan audio `AppleALC` plus seluruh perbaikan sleep `S0i3.0`, baterai, dan bebas freeze AC yang sama |
+| **macOS Sequoia 15.8.5** *(15.8.x)* | [`sequoia/`](sequoia/README.id.md) | **Stabil** | Pengguna macOS 15 dengan audio `AppleALC`, dukungan fingerprint ControlVault 3, plus seluruh perbaikan sleep `S0i3.0`, baterai, dan bebas freeze AC yang sama |
 
 > Buka [`tahoe/README.id.md`](tahoe/README.id.md) atau [`sequoia/README.id.md`](sequoia/README.id.md) untuk panduan langkah demi langkah setelah instalasi serta detail teknis lengkapnya.
 
@@ -31,7 +31,8 @@ Kedua versi macOS tersedia rapi dalam folder terpisah di branch `main`. Kamu bis
 | **Keyboard, Touchpad & Tombol Kecerahan** | ✅ Berjalan | Gestur mulus, tombol kecerahan normal, dan bug `Fn + S` yang dulu menurunkan kecerahan layar sudah diperbaiki. |
 | **Sleep / Wake & Daya Tahan Baterai** | ✅ Berjalan | Modern Standby **`S0i3.0` (~97% dari `SLP_S0`)** yang sangat hemat baterai, **bangun otomatis saat layar dibuka**, bangun lewat keyboard, dan **tidak lagi freeze saat sleep sambil colok charger**. |
 | **Dual-Boot Windows** | ✅ Berjalan | **Tidak perlu mematikan SD Card Reader di BIOS** — `S0ixStandby` otomatis menidurkannya saat di macOS sehingga tetap bisa dipakai normal di Windows. |
-| **Port USB** | ✅ Berjalan | Sudah dipetakan lewat `USBMap.kext` (disarankan buat ulang USB Map jika susunan port berbeda). |
+| **Port USB** | ✅ Berjalan | Sudah dipetakan lewat `USBMap.kext` (termasuk port internal `HS08` untuk fingerprint Dell ControlVault 3; disarankan buat ulang jika susunan port berbeda). |
+| **Sensor Sidik Jari (ControlVault 3)** | ✅ Berjalan *(Sequoia)* | Broadcom 58200 (`0a5c:5843`) di `HS08` berjalan di user-space lewat [amirrhamzh/controlvault3-fingerprint](https://github.com/amirrhamzh/controlvault3-fingerprint) (enroll, unlock layar, sinkronisasi sleep/wake — tidak mengganggu sleep `S0i3.0`). |
 | **Slot SD Card Bawaan (di macOS)** | ❌ Tidak terbaca | Sengaja dinonaktifkan di macOS agar sleep bisa masuk mode paling hemat daya (`S0i3.0`) tanpa mematikannya di BIOS. Gunakan card reader USB eksternal bila perlu. |
 | **Layanan Apple (iCloud, iMessage, dll.)** | ⚠️ Belum dicoba | Belum diuji di laptop ini; pastikan membuat identitas Mac (SMBIOS) baru sebelum login akun Apple. |
 
@@ -54,7 +55,7 @@ Tekan tombol **F2** saat laptop baru menyala untuk masuk menu BIOS, lalu sesuaik
 | **Integrated Devices** | Audio, Camera, WLAN, Bluetooth, SD Card | **Enabled** | SD Card boleh tetap **Enabled** untuk dual-boot Windows |
 
 ### 2. Unduh Folder EFI yang Sesuai
-- Buka halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), unduh **`Source code (zip)`**, ekstrak, lalu ambil folder `EFI` di dalam **`tahoe/`** *(untuk macOS Tahoe 26.7+)* atau **`sequoia/`** *(untuk macOS Sequoia 15.8.3)*.
+- Buka halaman [Releases](https://github.com/amirrhamzh/Dell-Latitude-7420-EFI/releases/latest), unduh **`Source code (zip)`**, ekstrak, lalu ambil folder `EFI` di dalam **`tahoe/`** *(untuk macOS Tahoe 26.7+)* atau **`sequoia/`** *(untuk macOS Sequoia 15.8.x)*.
 
 ### 3. Buat Identitas Mac Sendiri (SMBIOS) — Wajib!
 File `config.plist` di repo publik memakai nomor seri contoh (`W00000000001`, dst.) demi privasi.
@@ -91,7 +92,7 @@ File `config.plist` di repo publik memakai nomor seri contoh (`W00000000001`, ds
 │   ├── EFI/
 │   ├── README.md
 │   └── README.id.md
-├── sequoia/        # EFI & panduan macOS Sequoia 15.8.3
+├── sequoia/        # EFI & panduan macOS Sequoia 15.8.x
 │   ├── EFI/
 │   ├── README.md
 │   └── README.id.md
@@ -110,6 +111,7 @@ Terima kasih kepada seluruh pengembang dan komunitas Hackintosh yang memungkinka
 - [laobamac](https://github.com/laobamac/SimpleHDA) — SimpleHDA
 - [OpenIntelWireless](https://github.com/OpenIntelWireless) — IntelBluetoothFirmware
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C) & seluruh pengembang kext lainnya
+- [Amossella](https://github.com/Amossella/controlvault3-fingerprint) & ETH-4711 — Dukungan fingerprint ControlVault 3 (`0a5c:5843`) di user-space
 
 ## Disclaimer (DWYOR)
 **DWYOR (Do With Your Own Risk).** EFI ini dibagikan apa adanya sebagai referensi. Selalu backup data penting sebelum mengubah partisi EFI atau sistem operasi kamu.
