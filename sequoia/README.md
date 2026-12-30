@@ -13,7 +13,7 @@ OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.x** *(tested on 15.8.5, 
 
 - **Intel Iris Xe Graphics:** Full hardware acceleration via `WhateverXe 0.8.7 (tgl-s0-csb)` *(compatible with `WhateverXe-Graphics-0.4.6.pkg`, including the Tiger Lake S0ix sleep hook that fixes AC sleep freezes)*.
 - **Ultra-Low-Power `S0i3.0` Sleep & Instant Wake:**
-  - Configured with the same `S0ixStandby 0.10.15` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` setup verified for **`S0i3.0` deep standby** (`PC10 = 99%`, `CC7 = 99%`).
+  - Configured with the same `S0ixStandby 0.13.0` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` setup verified for **`S0i3.0` deep standby** (`PC10 = 99%`, `CC7 = 99%`).
   - **Auto-wake when opening the lid** (`SSDT-LID-PRW0.aml`) and **wake from keyboard** (`DeepIdleInputWake 1.1.1`).
   - **No freeze when sleeping on AC charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Windows dual-boot safe:** You do **not** need to disable the Realtek SD Card Reader in BIOS — `-s0ixrtsxpm` powers down the RTS525A chip automatically in macOS.
@@ -80,11 +80,11 @@ Edit `EFI/OC/config.plist`:
 ## Technical Reference (Folder Structure, Boot-Args & Kext Versions)
 
 <details>
-<summary><strong>Click to expand: Full EFI structure, boot-args, and 25 kext versions</strong></summary>
+<summary><strong>Click to expand: Full EFI structure, boot-args, and 26 kext versions</strong></summary>
 
 ### Active `boot-args`
 ```text
-debug=0x100 keepsyms=1 -vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
+-vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
 ```
 
 ### EFI Layout
@@ -107,7 +107,7 @@ EFI
     │   ├── SSDT-USBX.aml
     │   └── SSDT-XOSI.aml
     ├── Drivers (HfsPlus, OpenCanopy, OpenRuntime, ResetNvramEntry)
-    ├── Kexts (25 kexts — table below)
+    ├── Kexts (26 kexts — table below)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
@@ -130,8 +130,9 @@ EFI
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Intel AX201 BT firmware |
 | `Lilu.kext` | 1.7.2 | Core patcher |
 | `NVMeFix.kext` | 1.1.4 | NVMe power management |
+| `OpenUSB4.kext` | 0.12.1 | USB4 / Thunderbolt driver (Tiger Lake) |
 | `RestrictEvents.kext` | 1.1.7 | Platform compatibility |
-| `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
+| `S0ixStandby.kext` | 0.13.0 *(upstream)* | Modern Standby `S0i3.0` + RTS525A BAR1 fix |
 | `SMCBatteryManager.kext` | 1.3.9 | Battery readout |
 | `SMCProcessor.kext` | 1.3.9 | CPU sensors |
 | `USBMap.kext` | 1.0 | USB port mapping (incl. `HS08` ControlVault 3) |

@@ -13,7 +13,7 @@ EFI **OpenCore 1.0.8** untuk menjalankan **macOS Sequoia 15.8.x** *(teruji di 15
 
 - **Grafis Intel Iris Xe:** Akselerasi penuh lewat `WhateverXe 0.8.7 (tgl-s0-csb)` *(kompatibel dengan `WhateverXe-Graphics-0.4.6.pkg`, sudah termasuk patch sleep Tiger Lake yang mengatasi freeze saat tidur sambil di-charge)*.
 - **Sleep Super Hemat Baterai (`S0i3.0`) & Bangun Instan:**
-  - Sudah disinkronkan dengan `S0ixStandby 0.10.15` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` untuk mode tidur hemat daya **`S0i3.0`** (`PC10 = 99%`, `CC7 = 99%`).
+  - Sudah disinkronkan dengan `S0ixStandby 0.13.0` + `-s0ixrtsxpm -s0ixishpm s0ixishdelay=240` untuk mode tidur hemat daya **`S0i3.0`** (`PC10 = 99%`, `CC7 = 99%`).
   - **Otomatis bangun saat layar dibuka** (`SSDT-LID-PRW0.aml`) dan bisa **dibangunkan lewat keyboard** (`DeepIdleInputWake 1.1.1`).
   - **Bebas freeze saat tidur sambil colok charger** (`WhateverXe tgl-s0-csb` + `-wex-tgl-s0-csb-resync -nodisplaysleepDC6`).
   - **Aman untuk dual-boot Windows:** Tidak perlu mematikan SD Card Reader di BIOS — `-s0ixrtsxpm` otomatis menidurkan chip Realtek RTS525A saat di macOS sehingga tetap berfungsi normal di Windows.
@@ -80,11 +80,11 @@ Edit `EFI/OC/config.plist`:
 ## Referensi Teknis (Struktur EFI, Boot-Args & Daftar Kext)
 
 <details>
-<summary><strong>Klik untuk buka: Daftar lengkap boot-args, struktur folder EFI, dan 25 versi kext</strong></summary>
+<summary><strong>Klik untuk buka: Daftar lengkap boot-args, struktur folder EFI, dan 26 versi kext</strong></summary>
 
 ### `boot-args` Aktif
 ```text
-debug=0x100 keepsyms=1 -vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
+-vi2c-force-polling -allow3d -disablegfxfirmware alcid=13 -wex-tgl-edp-keep -wex-tgl-s0-csb-resync -nodisplaysleepDC6 -btleadv -s0ixd3 -s0ixrtsxpm -s0ixwifipm -s0ixhdapm s0ixhdapg=0 -s0ixishpm s0ixishdelay=240 -s0ixacnortc -diwnotp
 ```
 
 ### Struktur Folder EFI
@@ -107,7 +107,7 @@ EFI
     │   ├── SSDT-USBX.aml
     │   └── SSDT-XOSI.aml
     ├── Drivers (HfsPlus, OpenCanopy, OpenRuntime, ResetNvramEntry)
-    ├── Kexts (25 kext — lihat tabel di bawah)
+    ├── Kexts (26 kext — lihat tabel di bawah)
     ├── Resources
     ├── OpenCore.efi
     └── config.plist
@@ -130,8 +130,9 @@ EFI
 | `IntelBluetoothFirmware.kext` | 2.5.0 | Firmware Bluetooth Intel AX201 |
 | `Lilu.kext` | 1.7.2 | Patcher inti |
 | `NVMeFix.kext` | 1.1.4 | Manajemen daya SSD NVMe |
+| `OpenUSB4.kext` | 0.12.1 | Driver USB4 / Thunderbolt (Tiger Lake) |
 | `RestrictEvents.kext` | 1.1.7 | Kompatibilitas sistem |
-| `S0ixStandby.kext` | 0.10.15 *(upstream, incl. RTS525A PR #32)* | Modern Standby `S0i3.0` + fix RTS525A BAR1 |
+| `S0ixStandby.kext` | 0.13.0 *(upstream)* | Modern Standby `S0i3.0` + fix RTS525A BAR1 |
 | `SMCBatteryManager.kext` | 1.3.9 | Pembacaan baterai |
 | `SMCProcessor.kext` | 1.3.9 | Sensor suhu CPU |
 | `USBMap.kext` | 1.0 | Pemetaan port USB (termasuk `HS08` ControlVault 3) |
