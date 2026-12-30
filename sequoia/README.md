@@ -3,6 +3,7 @@
 [← Back to Overview](../README.md) | **English** | [Bahasa Indonesia](README.id.md)
 
 ![About This Mac](../assets/Screenshot-01.png)
+![System Information — Hardware Overview](../assets/Screenshot-02.png)
 
 OpenCore **1.0.8** EFI for running **macOS Sequoia 15.8.x** *(tested on 15.8.5, Darwin 24.6.0)* on a **Dell Latitude 7420** (Intel Core i5-1145G7, Intel Iris Xe Graphics).
 *(Looking for macOS Tahoe 26.7+? See [`tahoe/`](../tahoe/README.md).)*

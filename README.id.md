@@ -3,6 +3,7 @@
 [English](README.md) | **Bahasa Indonesia**
 
 ![About This Mac](assets/Screenshot-01.png)
+![Informasi Sistem — Hardware Overview](assets/Screenshot-02.png)
 
 Konfigurasi EFI **OpenCore 1.0.8** untuk menjalankan macOS di laptop **Dell Latitude 7420** (Intel Generasi ke-11 Tiger Lake + Intel Iris Xe Graphics).
 

@@ -3,6 +3,7 @@
 **English** | [Bahasa Indonesia](README.id.md)
 
 ![About This Mac](assets/Screenshot-01.png)
+![System Information — Hardware Overview](assets/Screenshot-02.png)
 
 Ready-to-reference **OpenCore 1.0.8** EFI configurations for running macOS on a **Dell Latitude 7420** (11th Gen Intel Tiger Lake + Intel Iris Xe Graphics).
 
